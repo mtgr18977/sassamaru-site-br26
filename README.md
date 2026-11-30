@@ -18,7 +18,7 @@ A barra de abas no topo (`shell/shell.js` + `shell/shell.css`, injetada em todas
 
 ## Calendário e rodada atual
 
-As abas **Série A** e **Série B** comparam o dia do dispositivo com `datasets/calendario.js`, mostram a rodada em andamento (ou a próxima), as datas, quantos dias faltam e a faixa das 38 rodadas, e **já deixam o campo de jogos preenchido com a rodada em foco**; um botão simula a rodada. O navegador não consegue ler ge.globo.com nem a Wikipedia (CORS/bloqueio) e o app precisa funcionar offline, então o calendário é um arquivo editado a cada atualização, a partir da tabela detalhada da CBF. Série A: rodadas 1–35 concluídas; 36–38 confirmadas pela CBF (21 nov – 2 dez), com os 27 jogos que faltam detalhados (dia e hora). Série B: as 38 rodadas concluídas (a temporada regular terminou em 14 nov); enquanto o playoff de acesso não acaba, a aba carrega os jogos dele no campo de previsão, e depois mostra "Temporada encerrada". Sem os jogos da rodada no calendário, o campo fica vazio com um aviso para colar.
+As abas **Série A** e **Série B** comparam o dia do dispositivo com `datasets/calendario.js`, mostram a rodada em andamento (ou a próxima), as datas, quantos dias faltam e a faixa das 38 rodadas, e **já deixam o campo de jogos preenchido com a rodada em foco**; um botão simula a rodada. O navegador não consegue ler ge.globo.com nem a Wikipedia (CORS/bloqueio) e o app precisa funcionar offline, então o calendário é um arquivo editado a cada atualização, a partir da tabela detalhada da CBF. Série A: rodadas 1–37 concluídas; a 38ª e última está confirmada pela CBF (2 dez, 21h30), com os 10 jogos detalhados. Série B: as 38 rodadas concluídas (a temporada regular terminou em 14 nov) e o playoff de acesso encerrado em 28 nov, então a aba mostra "Temporada encerrada" (enquanto o playoff não acaba, ela carrega os jogos dele no campo de previsão). Sem os jogos da rodada no calendário, o campo fica vazio com um aviso para colar.
 
 ## Série B
 
@@ -39,22 +39,22 @@ Para regerar: `python scripts/importar_wikipedia_serie_b.py` (precisa de interne
 
 A página **Classificação** (Série A e B) mostra escudo, zonas (com texto, não só cor) e, quando o título já está garantido, a faixa dourada e o selo **Campeão** — calculado pela tabela (`Competicoes.campeaoAntecipado`: ninguém mais alcança o líder, usando a vitória como 1º desempate), sem edição manual. No celular a tabela mostra #, clube, pontos, jogos e saldo, com um botão para as demais colunas. Foi auditada com o axe (claro/escuro, desktop/celular): sem violações. O app ganhou o atalho "Classificação" no manifest e o link "Pular para o conteúdo".
 
-## Estado dos dados (22 nov 2026)
+## Estado dos dados (30 nov 2026)
 
 | Base | Cobertura | Jogos |
 |------|-----------|-------|
-| Brasileirão (clubes) | 2003 – rodada 36 de 2026 + 1 jogo da 37ª (+ adiados da 21ª) | 9 526 |
+| Brasileirão (clubes) | 2003 – rodada 37 de 2026 (completa) | 9 535 |
 | Seleções | 1872 – 2026 | 49 000+ |
 | Série B | 2007 – 2026 completa, 38 rodadas (2026 com rodadas reais da CBF) | 7 600 |
 
-Faltam no Brasileirão 2026: 19 jogos (361 de 380 disputados), 9 da rodada 37 e a rodada 38 (2 dez). O adiado da 21ª, Chapecoense 0×2 Vasco, já foi jogado.
+Faltam no Brasileirão 2026: 10 jogos (370 de 380 disputados), todos da rodada 38 (2 dez). Flamengo é o campeão; Remo e Chapecoense já estão rebaixados. Série B encerrada: Novorizontino (campeão), Juventude, Vila Nova (playoff, 3×1 no Atlético-GO) e Fortaleza (playoff, 2×1 no Criciúma) sobem.
 
-Precisão do modelo de clubes (backtest walk-forward; Série A n = 1 121, Série B n = 1 140):
+Precisão do modelo de clubes (backtest walk-forward; Série A n = 1 130, Série B n = 1 140):
 
 | | log-loss | RPS | acurácia |
 |---|---|---|---|
-| Série A — modelo | 1,027 | 0,211 | 48,6% |
-| Série A — taxa-base fixa 47/27/26 | 1,056 | 0,221 | 47,5% |
+| Série A — modelo | 1,027 | 0,212 | 48,6% |
+| Série A — taxa-base fixa 47/27/26 | 1,056 | 0,222 | 47,5% |
 | Série B — modelo | 1,045 | 0,215 | 47,0% |
 | Série B — taxa-base 49/27/24 | 1,054 | 0,218 | 47,8% |
 
