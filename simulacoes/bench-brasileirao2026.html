@@ -157,6 +157,12 @@ tr.detail-row>td,tr.detail-row:hover>td{background:var(--s-sunk)}
 .dist-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
 .dist-pct{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:36px}
 
+/* temporada encerrada: só a classificação final */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.final-note{font-size:12px;color:var(--muted);margin:0 0 12px}
+tr.camp td,tr.camp th{background:var(--s-ok-bg)}
+tr.camp .camp-tag{margin-left:8px;font-size:11px;font-weight:600;color:var(--s-ok-fg);text-transform:uppercase;letter-spacing:.05em}
+
 footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);
   font-size:11px;color:var(--muted);font-family:var(--mono);display:flex;gap:16px;flex-wrap:wrap}
 </style>
@@ -203,6 +209,12 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);
       <option value="10000">10 000 simulações</option>
     </select>
     <span class="sim-meta" id="sim-meta"></span>
+  </div>
+
+  <div id="final" style="display:none">
+    <div class="section-title" id="final-title">Classificação final</div>
+    <div class="legend" id="final-legend"></div>
+    <div class="table-wrap"><table id="final-table"></table></div>
   </div>
 
   <div id="results" style="display:none">
@@ -252,6 +264,7 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);
 </div>
 
 <script src="../modelos/model.js"></script>
+<script src="../modelos/competicoes.js"></script>
 
 <script>
   window.__EMBEDDED_CSV__ = `ID,rodata,mandante,visitante,vencedor,mandante_Placar,visitante_Placar
@@ -9788,7 +9801,17 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);
 9532,37.0,Corinthians,Grêmio,Corinthians,3,1
 9533,37.0,Internacional,Bragantino,Internacional,1,0
 9534,37.0,Mirassol,Athletico Paranaense,Mirassol,3,0
-9535,37.0,Atlético Mineiro,Vasco,Vasco,0,2`;
+9535,37.0,Atlético Mineiro,Vasco,Vasco,0,2
+9536,38.0,Athletico Paranaense,São Paulo,-,1,1
+9537,38.0,Bahia,Atlético Mineiro,Bahia,2,1
+9538,38.0,Bragantino,Fluminense,Bragantino,2,1
+9539,38.0,Cruzeiro,Internacional,Cruzeiro,3,2
+9540,38.0,Flamengo,Chapecoense,-,0,0
+9541,38.0,Grêmio,Mirassol,Grêmio,1,0
+9542,38.0,Palmeiras,Coritiba,-,1,1
+9543,38.0,Remo,Corinthians,Corinthians,0,3
+9544,38.0,Santos,Botafogo,Santos,4,0
+9545,38.0,Vasco,Vitória,Vasco,3,0`;
 </script>
 
 <script>
@@ -10201,6 +10224,50 @@ function renderTable(stats){
 }
 
 // ════════════════════════════════════════════════
+//  Temporada encerrada: sem jogos a simular, a página mostra só a classificação final
+//  (zonas de modelos/competicoes.js, as mesmas da aba Classificação)
+// ════════════════════════════════════════════════
+function renderFinal(){
+  const COMP = window.Competicoes ? Competicoes.obter('serie-a') : null;
+  const Z = (COMP && COMP.zonas) || { libertadores:[1,6], sulamericana:[7,12], rebaixamento:[17,20] };
+  const zonas = [
+    { cls:'pos-lib', faixa:Z.libertadores,  rot:_t('Libertadores@@zona'),  cor:'var(--lib)' },
+    { cls:'pos-sul', faixa:Z.sulamericana,  rot:_t('Sul-Americana@@zona'), cor:'var(--sul)' },
+    { cls:'pos-rel', faixa:Z.rebaixamento,  rot:_t('Rebaixamento@@zona'),  cor:'var(--rel)' },
+  ];
+  const zonaDe = pos => zonas.find(z => pos >= z.faixa[0] && pos <= z.faixa[1]);
+  const ab = (a, t) => `<abbr title="${t}">${a}</abbr>`;
+  const th = (h, cls) => `<th scope="col"${cls ? ` class="${cls}"` : ''}>${h}</th>`;
+  const fmtSg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + _n(Math.abs(n));
+
+  let html = `<caption class="sr-only">${_t('Classificação final')}</caption><thead><tr>` +
+    th('#', 'c') + th(_t('Clube@@coluna')) +
+    th(ab(_t('Pts@@pontos'), _t('Pontos')), 'r') + th(ab(_t('J@@jogos'), _t('Jogos')), 'r') +
+    th(ab(_t('V@@vitórias'), _t('Vitórias')), 'r') + th(ab(_t('E@@empates'), _t('Empates')), 'r') + th(ab(_t('D@@derrotas'), _t('Derrotas')), 'r') +
+    th(ab(_t('GP@@gols pró'), _t('Gols pró')), 'r') + th(ab(_t('GC@@gols contra'), _t('Gols contra')), 'r') +
+    th(ab(_t('SG@@saldo de gols'), _t('Saldo de gols')), 'r') + '</tr></thead><tbody>';
+  TEAMS.forEach((t, i) => {
+    const pos = i + 1, st = SEASON_STATE.standings.get(t), z = zonaDe(pos);
+    html += `<tr${pos === 1 ? ' class="camp"' : ''}>` +
+      `<td class="c"><span class="pos-badge ${z ? z.cls : 'pos-mid'}">${pos}</span>${z ? `<span class="sr-only"> (${z.rot})</span>` : ''}</td>` +
+      `<th scope="row" style="text-align:left;font-weight:500"><div class="team-cell">${avatar(t)}<span style="font-size:13px">${dn(t)}</span>` +
+      (pos === 1 ? `<span class="camp-tag">🏆 ${_t('Campeão')}</span>` : '') + `</div></th>` +
+      `<td class="r"><b>${_n(st.pts)}</b></td><td class="r">${_n(st.played)}</td><td class="r">${_n(st.w)}</td><td class="r">${_n(st.d)}</td><td class="r">${_n(st.l)}</td>` +
+      `<td class="r">${_n(st.gf)}</td><td class="r">${_n(st.ga)}</td><td class="r">${fmtSg(st.gd)}</td></tr>`;
+  });
+  document.getElementById('final-table').innerHTML = html + '</tbody>';
+  document.getElementById('final-legend').innerHTML =
+    zonas.map(z => `<div class="legend-item"><div class="legend-dot" style="background:${z.cor}"></div>${z.rot} (${_o(z.faixa[0])}–${_o(z.faixa[1])})</div>`).join('');
+
+  // nada a simular: some com o botão e os seletores
+  ['btn-run','n-sims','n-seasons','sim-meta'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('hdr-sims').textContent = _t('Temporada encerrada');
+  document.getElementById('hdr-estado').textContent = _t('rodada {r} · temporada encerrada', { r: SEASON_STATE.roundsPlayed });
+  document.getElementById('footer-fixtures').textContent = _t('Temporada encerrada');
+  document.getElementById('final').style.display = '';
+}
+
+// ════════════════════════════════════════════════
 //  Init
 // ════════════════════════════════════════════════
 let MODEL = null;
@@ -10261,6 +10328,7 @@ async function init(){
     if(elState){
       elState.textContent = _t('rodada {r} · {n} jogos restantes', { r: SEASON_STATE.roundsPlayed, n: REMAINING.length });
     }
+    if(SEASON_STATE.teams.length >= 4 && REMAINING.length === 0) renderFinal();
     if(SEASON_STATE.excluded.length){
       console.warn('Times ignorados na tabela (poucos jogos — provável linha errada no CSV):',
                    SEASON_STATE.excluded);

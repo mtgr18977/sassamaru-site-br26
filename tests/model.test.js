@@ -550,6 +550,25 @@ test("computeSeasonState: ordena a tabela por pontos", () => {
   }
 });
 
+test("computeSeasonState: empate em pontos desempata por vitórias, antes do saldo de gols", () => {
+  // 2026: Vitória (12V, saldo −16) e Grêmio (11V, saldo −8) fecharam com 44 pontos; a CBF põe o Vitória à frente.
+  // Aqui: alfa = 5V 1E 10D fora de bravo + 2E contra ele (18 pts, saldo −15); bravo = 18E (18 pts, saldo 0).
+  // Só o saldo poria bravo na frente; com vitórias como 1º desempate, alfa fica à frente.
+  let k = 0;
+  const rows = makeSeason(TEAMS, (h, a) => {
+    if (h === "bravo" || a === "bravo") return [1, 1];
+    if (h !== "alfa" && a !== "alfa") return [1, 1];
+    const n = k++, alfaEmCasa = h === "alfa";
+    const [g, c] = n < 5 ? [1, 0] : n === 5 ? [1, 1] : [0, 2];   // gols de alfa, gols do adversário
+    return alfaEmCasa ? [g, c] : [c, g];
+  });
+  const st = computeSeasonState(rows);
+  const A = st.standings.get("alfa"), B = st.standings.get("bravo");
+  assert.strictEqual(A.pts, B.pts, "cenário: mesmos pontos");
+  assert.ok(A.w > B.w && A.gd < B.gd, "cenário: alfa tem mais vitórias e pior saldo");
+  assert.ok(st.teams.indexOf("alfa") < st.teams.indexOf("bravo"), "mais vitórias vence o saldo de gols");
+});
+
 // ═══════════════════════════ createScorer ══════════════════════════════════
 test("createScorer: previsão perfeita zera as métricas", () => {
   const s = createScorer();

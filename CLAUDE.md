@@ -6,13 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Run tests
-npm test                   # Seven suites (model, selecoes, pwa, copa, i18n, competicoes, simulacao)
+npm test                   # Eight suites (model, selecoes, pwa, copa, i18n, competicoes, simulacao, balanco)
 npm run test:model         # Club model unit tests
 npm run test:backtest      # Walk-forward accuracy regression gate — run this
                            # after ANY change to the Brasileirão model math
 npm run test:backtest:b    # same gate for Série B (COMP=serie-b)
 npm run test:competicoes   # calendar / current round / Série B dataset and importer
 npm run test:simulacao      # Season simulator, club-modal bands vs zones, crest colours for every club
+npm run test:balanco        # Season review data (datasets/balanco-2026.js): totals add up, match the CSV's final table
 npm run test:selecoes      # Selection model tests (111 assertions)
 npm run test:pwa           # PWA compliance tests (manifest, service worker, icons)
 npm run test:copa          # Copa 2026 bracket tests
@@ -31,7 +32,7 @@ Static HTML + vanilla JavaScript PWA — no build process, no framework.
 ### App shell (Sassamaru 2026)
 
 The product is called **Sassamaru 2026**. `shell/shell.js` + `shell/shell.css` inject the sticky top tab
-bar (Início · Série A · Série B · Clubes · Seleções · Copa 2026 · Docs; Série A/B have a second row: Previsão da rodada · Classificação · Simulação da temporada — Série B has no simulation), move the `PT | EN | 中文`
+bar (Início · Série A · Série B · Clubes · Seleções · Copa 2026 · Docs; Série A/B have a second row: Previsão da rodada · Classificação · Simulação da temporada · Balanço da temporada — Série B has no simulation nor review), move the `PT | EN | 中文`
 switcher into it and show an "Instalar app" button on `beforeinstallprompt`. Every page loads them right
 after `i18n/i18n.js`. To add a section: add it to `TABS` in `shell/shell.js` (each tab has an `on(page, params)` predicate; both divisions share `apps/index.html?comp=`), add `Nome@@aba` to
 `i18n/{en,zh}.js`, precache the page in `service-worker.js`. `index.html` is the home page (what the
@@ -182,6 +183,13 @@ points already on the board and produces nonsense (a team 23 points off the lead
 title chance). It also drops teams with implausibly few games, which is how a bad CSV row
 became a 21st club in the table.
 
+### Season review (Balanço da temporada)
+
+`apps/balanco.html` (Série A sub-tab, after the season ends) only *draws* `datasets/balanco-2026.js`, which is **generated**, not hand-edited:
+`node scripts/gerar_balanco.js` redoes the walk-forward predictions of the CSV's last season match by match (same method as the backtest) and the
+title/relegation projections at 10 points of the year (seeded Monte Carlo), then `npm run test:balanco` checks the totals and the final table against the CSV.
+Charts are inline SVG/CSS built from theme tokens (never fixed colours), each with an equivalent table. Next season: generate a new data file and point the page at it.
+
 ### PWA
 
 `service-worker.js` is network-first for same-origin code and data (`.html .js .json .csv` — a CSV served cache-first once left users on a stale Série B dataset), cache-first for icons/images and stale-while-revalidate for CDN resources (fonts, JS libs). `manifest.json` defines two app shortcuts (Brasileirão and Copa 2026).
@@ -189,12 +197,12 @@ became a 21st club in the table.
 ## Model accuracy
 
 `npm run test:backtest` is the regression gate. Current numbers (walk-forward, refit every 4
-rounds, last 3 seasons, n=1130 for Série A, data through round 37 of 2026):
+rounds, last 3 seasons, n=1140 for Série A, season complete through round 38 of 2026):
 
 | | log-loss | RPS | accuracy |
 |---|---|---|---|
-| Model | 1.027 | 0.212 | 48.6% |
-| Constant 47/27/26 baseline | 1.056 | 0.222 | 47.5% |
+| Model | 1.027 | 0.212 | 48.8% |
+| Constant 47/27/26 baseline | 1.055 | 0.221 | 47.6% |
 | Série B model (n=1,140) | 1.045 | 0.215 | 47.0% |
 | Série B constant 49/27/24 baseline | 1.054 | 0.218 | 47.8% |
 

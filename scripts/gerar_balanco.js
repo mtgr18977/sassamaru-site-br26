@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+/* Balanço da temporada da Série A: refaz, jogo a jogo, as previsões walk-forward da última temporada do CSV
+ * (mesmo método do `npm run test:backtest`: treina só com o passado, refit a cada 4 rodadas) e as projeções de título /
+ * rebaixamento em vários pontos do ano, e grava tudo em `datasets/balanco-2026.js` (lido por `apps/balanco.html`).
+ *
+ *   node scripts/gerar_balanco.js            # grava datasets/balanco-2026.js
+ *   node scripts/gerar_balanco.js --stdout   # só imprime o resumo
+ *
+ * Roda uma vez, depois que a temporada acaba (~15 s). Determinístico: simulações com semente fixa. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const M = require(path.join(ROOT, 'modelos/model.js'));
+const C = require(path.join(ROOT, 'modelos/competicoes.js'));
+const S = require(path.join(ROOT, 'modelos/simulacao.js'));
+
+const comp = C.obter('serie-a');
+const CHECKPOINTS = [5, 10, 15, 19, 24, 28, 32, 34, 36, 37];
+const SIMULACOES = 5000;
+const REFIT = 4;
+M.CONFIG.TRAIN_FROM_SEASON = C.indiceTreino(comp);
+
+const linhas = fs.readFileSync(path.join(ROOT, comp.csv), 'utf8').split('\n');
+const cab = linhas[0].split(',').map((s) => s.trim());
+const rows = linhas.slice(1).filter((l) => l.trim()).map((l) => { const c = l.split(','); const o = {}; cab.forEach((h, j) => { o[h] = c[j]; }); return o; });
+const { parsed, seasons } = M.parseRows(rows);
+const si = seasons.length - 1;
+const anterior = parsed.filter((p) => p.season < si && p.season >= M.CONFIG.TRAIN_FROM_SEASON);
+const atual = parsed.filter((p) => p.season === si);
+const toRows = (gs) => gs.map((g) => ({ [M.CONFIG.DATE_COL]: String(g.round), [M.CONFIG.HOME_TEAM_COL]: g.home, [M.CONFIG.AWAY_TEAM_COL]: g.away, [M.CONFIG.HOME_GOALS_COL]: String(g.hg), [M.CONFIG.AWAY_GOALS_COL]: String(g.ag) }));
+
+// grafia de exibição = a do CSV (a última vence), indexada pelo nome normalizado
+const nomes = {};
+rows.forEach((r) => { nomes[M.normalizeTeam(r.mandante)] = r.mandante; nomes[M.normalizeTeam(r.visitante)] = r.visitante; });
+const nome = (t) => nomes[t] || t;
+const r1 = (x) => Math.round(x * 10) / 10, r3 = (x) => Math.round(x * 1000) / 1000;
+
+// ── 1. previsões walk-forward, jogo a jogo ──
+const rodadas = [...new Set(atual.map((g) => g.round))].sort((a, b) => a - b);
+let modelo = null, ultimo = -Infinity;
+const J = [];
+for (const rd of rodadas) {
+  if (!modelo || rd - ultimo >= REFIT) { modelo = M.buildModel(toRows(anterior.concat(atual.filter((g) => g.round < rd))), { trainFromSeason: 0 }); ultimo = rd; }
+  for (const g of atual.filter((x) => x.round === rd)) {
+    const p = M.predictMatch(g.home, g.away, modelo);
+    const real = g.hg > g.ag ? 0 : g.hg === g.ag ? 1 : 2;
+    const pr = [p.pH, p.pD, p.pA];
+    const pick = pr.indexOf(Math.max(...pr));
+    J.push({ rodada: rd, home: g.home, away: g.away, hg: g.hg, ag: g.ag, pr, real, pick, preal: pr[real], conf: pr[pick], lamH: p.lamH, lamA: p.lamA, best: p.bestScore });
+  }
+}
+const n = J.length, soma = (f) => J.reduce((s, j) => s + f(j), 0);
+const acertos = soma((j) => (j.pick === j.real ? 1 : 0));
+const taxaBase = comp.taxaBase, base = [taxaBase.pH, taxaBase.pD, taxaBase.pA];
+
+const geral = {
+  jogos: n, acertos,
+  logLoss: r3(soma((j) => -Math.log(j.preal)) / n),
+  logLossBase: r3(soma((j) => -Math.log(base[j.real])) / n),
+  placarExato: soma((j) => (`${j.hg}–${j.ag}` === j.best ? 1 : 0)),
+  golsPrevistos: r3(soma((j) => j.lamH + j.lamA) / n), golsReais: r3(soma((j) => j.hg + j.ag) / n),
+};
+const porResultado = [0, 1, 2].map((k) => ({
+  res: ['H', 'D', 'A'][k], jogos: J.filter((j) => j.real === k).length, acertos: J.filter((j) => j.real === k && j.pick === k).length,
+  apontados: J.filter((j) => j.pick === k).length, probMedia: r3(soma((j) => j.pr[k]) / n), freqReal: r3(J.filter((j) => j.real === k).length / n),
+}));
+const FASES = [[1, 10], [11, 19], [20, 28], [29, 38]];
+const porFase = FASES.map(([de, ate]) => {
+  const g = J.filter((j) => j.rodada >= de && j.rodada <= ate);
+  return { de, ate, jogos: g.length, acertos: g.filter((j) => j.pick === j.real).length, logLoss: r3(g.reduce((s, j) => s - Math.log(j.preal), 0) / g.length) };
+});
+const FAIXAS = [[0, 0.45], [0.45, 0.55], [0.55, 0.65], [0.65, 1.01]];
+const confianca = FAIXAS.map(([a, b]) => {
+  const g = J.filter((j) => j.conf >= a && j.conf < b);
+  return { de: a, ate: Math.min(b, 1), jogos: g.length, acertos: g.filter((j) => j.pick === j.real).length, prevista: r3(g.reduce((s, j) => s + j.conf, 0) / g.length) };
+});
+const jogoOut = (j) => ({ rodada: j.rodada, mandante: nome(j.home), visitante: nome(j.away), gm: j.hg, gv: j.ag, pH: r3(j.pr[0]), pD: r3(j.pr[1]), pA: r3(j.pr[2]), preal: r3(j.preal) });
+const maioresErros = J.slice().sort((a, b) => a.preal - b.preal).slice(0, 6).map(jogoOut);
+const maioresAcertos = J.filter((j) => j.pick === j.real).sort((a, b) => b.conf - a.conf).slice(0, 5).map(jogoOut);
+
+// ── 2. pontos esperados × reais, por clube ──
+const clubes = [];
+for (const t of new Set(J.flatMap((j) => [j.home, j.away]))) {
+  let esp = 0, real = 0, ok = 0, jg = 0;
+  for (const j of J) {
+    const casa = j.home === t; if (!casa && j.away !== t) continue;
+    const pw = casa ? j.pr[0] : j.pr[2], pl = casa ? j.pr[2] : j.pr[0];
+    esp += 3 * pw + j.pr[1];
+    const meu = casa ? j.hg : j.ag, deles = casa ? j.ag : j.hg;
+    real += meu > deles ? 3 : meu === deles ? 1 : 0;
+    ok += j.pick === j.real ? 1 : 0; jg++;
+  }
+  clubes.push({ t, nome: nome(t), esperados: r1(esp), reais: real, acertos: ok, jogos: jg });
+}
+clubes.sort((a, b) => (b.reais - b.esperados) - (a.reais - a.esperados));
+
+// ── 3. projeções em vários pontos do ano ──
+const estadoFinal = M.computeSeasonState(rows);
+const tabelaFinal = estadoFinal.teams, ptsFinais = {};
+tabelaFinal.forEach((t) => { ptsFinais[t] = estadoFinal.standings.get(t).pts; });
+const G6 = new Set(tabelaFinal.slice(0, 6)), Z4 = new Set(tabelaFinal.slice(-4));
+const TITULO = ['flamengo', 'palmeiras', 'cruzeiro'];
+const checkpoints = CHECKPOINTS.map((r) => {
+  const rr = toRows(anterior.concat(atual.filter((g) => g.round <= r)));
+  const mod = M.buildModel(rr, { trainFromSeason: 0 }), st = M.computeSeasonState(rr);
+  const sim = S.simularTemporada(M, mod, st, { n: SIMULACOES });
+  const pr = (t, a, b) => S.probabilidade(sim, t, a, b);
+  const top = (f, k) => st.teams.slice().sort((a, b) => f(b) - f(a)).slice(0, k);
+  const titulo = {}, queda = {};
+  st.teams.forEach((t) => { titulo[t] = Math.round(pr(t, 1, 1) * 1000) / 10; queda[t] = Math.round(pr(t, 17, 20) * 1000) / 10; });
+  return {
+    rodada: r, jogosRestantes: st.remaining.length, titulo, queda,
+    favorito: top((t) => pr(t, 1, 1), 1)[0],
+    erroPontos: r1(tabelaFinal.reduce((s, t) => s + Math.abs(sim.times[t].pontos - ptsFinais[t]), 0) / tabelaFinal.length),
+    acertosG6: top((t) => pr(t, 1, 6), 6).filter((t) => G6.has(t)).length,
+    acertosZ4: top((t) => pr(t, 17, 20), 4).filter((t) => Z4.has(t)).length,
+  };
+});
+// só guarda o necessário: título dos 3 primeiros colocados e risco de queda de quem terminou do 13º para baixo
+const quedaClubes = tabelaFinal.slice(12);
+checkpoints.forEach((c) => {
+  c.titulo = Object.fromEntries(TITULO.map((t) => [t, c.titulo[t]]));
+  c.queda = Object.fromEntries(quedaClubes.map((t) => [t, c.queda[t]]));
+});
+
+const dados = {
+  competicao: 'serie-a', temporada: 2026, simulacoes: SIMULACOES, refitACada: REFIT,
+  campeao: tabelaFinal[0], rebaixados: tabelaFinal.slice(-4), classificacaoFinal: tabelaFinal.map((t) => ({ t, nome: nome(t), pts: ptsFinais[t] })),
+  geral, porResultado, porFase, confianca, maioresErros, maioresAcertos, clubes, checkpoints,
+};
+if (process.argv.includes('--stdout')) { console.log(JSON.stringify({ geral, porResultado, porFase }, null, 1)); process.exit(0); }
+const corpo = JSON.stringify(dados, null, 1);
+fs.writeFileSync(path.join(ROOT, 'datasets/balanco-2026.js'),
+`/* Balanço da temporada 2026 da Série A (previsões walk-forward jogo a jogo + projeções ao longo do ano).
+ * GERADO por scripts/gerar_balanco.js — não edite à mão. Lido por apps/balanco.html. */
+(function (root, factory) {
+  var d = factory();
+  if (typeof module === 'object' && module.exports) module.exports = d;
+  if (root) root.BALANCO = d;
+})(typeof window !== 'undefined' ? window : null, function () {
+  return ${corpo};
+});
+`);
+console.log(`ok: ${n} jogos, ${acertos} acertos (${(100 * acertos / n).toFixed(1)}%), log-loss ${geral.logLoss} × ${geral.logLossBase}; datasets/balanco-2026.js`);

@@ -832,7 +832,8 @@
     }
     teams.sort((a, b) => {
       const A = tally.get(a), B = tally.get(b);
-      return B.pts - A.pts || B.gd - A.gd || B.gf - A.gf || a.localeCompare(b, "pt");
+      // critérios da CBF: pontos, vitórias, saldo de gols, gols pró
+      return B.pts - A.pts || B.w - A.w || B.gd - A.gd || B.gf - A.gf || a.localeCompare(b, "pt");
     });
 
     const standings = new Map(teams.map(t => [t, tally.get(t)]));
