@@ -214,6 +214,76 @@
    "prevista": 0.7
   }
  ],
+ "empates": {
+  "jogos": 380,
+  "empates": 100,
+  "prevista": 0.253,
+  "semCorrecao": 0.254,
+  "min": 0.117,
+  "max": 0.311,
+  "grupos": [
+   {
+    "de": 0.117,
+    "ate": 0.229,
+    "jogos": 76,
+    "prevista": 0.205,
+    "empates": 15
+   },
+   {
+    "de": 0.229,
+    "ate": 0.253,
+    "jogos": 76,
+    "prevista": 0.242,
+    "empates": 22
+   },
+   {
+    "de": 0.253,
+    "ate": 0.265,
+    "jogos": 76,
+    "prevista": 0.259,
+    "empates": 21
+   },
+   {
+    "de": 0.265,
+    "ate": 0.277,
+    "jogos": 76,
+    "prevista": 0.271,
+    "empates": 22
+   },
+   {
+    "de": 0.277,
+    "ate": 0.311,
+    "jogos": 76,
+    "prevista": 0.285,
+    "empates": 20
+   }
+  ],
+  "placares": [
+   {
+    "placar": "0-0",
+    "prevista": 0.082,
+    "reais": 22
+   },
+   {
+    "placar": "1-1",
+    "prevista": 0.118,
+    "reais": 55
+   },
+   {
+    "placar": "2-2+",
+    "prevista": 0.052,
+    "reais": 23
+   }
+  ],
+  "brier": 0.1943,
+  "brierTaxaReal": 0.1939,
+  "auc": 0.516,
+  "rho": {
+   "min": -0.001,
+   "max": 0.016,
+   "reajustes": 10
+  }
+ },
  "maioresErros": [
   {
    "rodada": 38,

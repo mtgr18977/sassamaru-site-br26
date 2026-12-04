@@ -29,6 +29,21 @@ ok(G.acertos / G.jogos > 0.45 && G.acertos / G.jogos < 0.6, 'acurácia plausíve
 ok(D.maioresErros.every((j, i, a) => i === 0 || a[i - 1].preal <= j.preal), 'maiores erros em ordem crescente de chance dada ao ocorrido');
 ok(D.maioresAcertos.every((j) => j.preal >= 0.5), 'acertos mais confiantes têm chance ≥ 50% ao vencedor');
 
+section('Empates: chance prevista × frequência real');
+{
+  const E = D.empates, emp = D.porResultado.find((r) => r.res === 'D');
+  ok(E.jogos === G.jogos && E.empates === emp.jogos, 'empates do bloco = empates por resultado');
+  ok(Math.abs(E.prevista - emp.probMedia) < 0.0015, 'chance média de empate igual à de porResultado');
+  ok(soma(E.grupos, (g) => g.jogos) === E.jogos && soma(E.grupos, (g) => g.empates) === E.empates, 'grupos somam jogos e empates');
+  ok(E.grupos.every((g, i, a) => g.de <= g.ate && (i === 0 || a[i - 1].ate <= g.de)), 'grupos em ordem crescente de chance de empate, sem sobreposição');
+  ok(E.grupos.every((g) => g.prevista >= g.de && g.prevista <= g.ate), 'média de cada grupo dentro da faixa');
+  ok(E.grupos[0].de === E.min && E.grupos[E.grupos.length - 1].ate === E.max, 'faixas vão do mínimo ao máximo da temporada');
+  ok(soma(E.placares, (p) => p.reais) === E.empates, '0×0 + 1×1 + 2×2 ou mais = todos os empates');
+  ok(Math.abs(soma(E.placares, (p) => p.prevista) - E.prevista) < 0.003, 'chances por placar somam a chance de empate');
+  ok(E.auc > 0 && E.auc < 1 && E.brier > 0 && E.brierTaxaReal > 0, 'AUC e Brier dentro dos limites');
+  ok(E.rho.reajustes === Math.ceil(38 / D.refitACada) && E.rho.min <= E.rho.max, `ρ registrado nos ${Math.ceil(38 / D.refitACada)} reajustes`);
+}
+
 section('Clubes e classificação final');
 ok(D.clubes.length === 20 && D.classificacaoFinal.length === 20, '20 clubes');
 ok(D.clubes.every((c) => c.jogos === 38), 'cada clube tem 38 jogos');

@@ -95,6 +95,10 @@
     .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; font: 400 13px var(--mono); color: var(--muted); list-style: none; }
     .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; border-radius: 2px; }
     .legend i.dash { border-top-style: dashed; }
+    .legend i.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .linechart .ref-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    table.placar th { white-space: normal; vertical-align: bottom; }
+    .linechart .link { stroke: var(--s-line); stroke-width: 2; stroke-linecap: round; }
     .linechart svg { display: block; width: 100%; height: auto; overflow: visible; }
     .linechart text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
     .linechart text.lbl { fill: var(--text); font-weight: 500; }
@@ -144,6 +148,26 @@
       <div class="card"><h3>Acerto por fase da temporada</h3><div id="ch-fase"></div><p class="ref" id="ref-fase"></p></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Confiança do modelo × acerto</h3><div class="scroll" id="tb-conf"></div><p class="ref" id="ref-conf"></p></div>
+  </section>
+
+  <section>
+    <h2 id="h-emp">Empates: chance prevista × o que aconteceu</h2>
+    <p class="lead" id="lead-emp"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Chance de empate prevista × empates reais</h3>
+        <ul class="legend" id="lg-emp"></ul>
+        <div class="linechart" id="ch-emp"></div>
+        <details><summary>Ver os números</summary><div class="scroll" id="tb-emp"></div></details>
+        <p class="ref" id="ref-emp"></p>
+      </div>
+      <div class="card">
+        <h3>Empates por placar</h3>
+        <div class="scroll" id="tb-placar"></div>
+        <p class="ref" id="ref-placar"></p>
+      </div>
+    </div>
+    <div class="grid3" id="kpis-emp" style="margin-top:14px"></div>
   </section>
 
   <section>
@@ -260,6 +284,58 @@
   var topo = D.confianca[D.confianca.length - 1];
   $('ref-conf').textContent = _t('Um modelo bem calibrado acerta, em cada faixa, perto do que previu. Nas três primeiras faixas foi assim; na mais confiante, o modelo previu {p} e acertou {a}.', { p: pct(100 * topo.prevista, 0), a: pct(100 * topo.acertos / topo.jogos, 0) });
 
+  /* ───── empates: chance prevista × frequência real ───── */
+  var E = D.empates, EG = E.grupos, taxaEmp = 100 * E.empates / E.jogos;
+  var faixaEmp = function (g) { return fx(100 * g.de, 1) + '–' + pct(100 * g.ate, 1); };
+  var realEmp = function (g) { return 100 * g.empates / g.jogos; };
+  $('lead-emp').textContent = _t('O modelo nunca apontou empate como resultado mais provável, mas deu a cada jogo uma chance de empate. Aqui os {n} jogos estão divididos em {g} grupos de {k}, da menor para a maior chance de empate prevista, e cada grupo é comparado com os empates que aconteceram.', { n: _n(E.jogos), g: _n(EG.length), k: _n(EG[0].jogos) });
+  var CE = { prev: 'var(--v-blue)', real: 'var(--v-orange)' };
+  $('lg-emp').innerHTML = '<li><i class="dot" style="background:' + CE.prev + '"></i>' + esc(_t('Chance prevista (média do grupo)')) + '</li>' +
+    '<li><i class="dot" style="background:' + CE.real + '"></i>' + esc(_t('Empates que aconteceram')) + '</li>' +
+    '<li><i class="dash" style="border-color:var(--muted)"></i>' + esc(_t('Média real da temporada ({p})', { p: pct(taxaEmp) })) + '</li>';
+  function desenhaEmpates(el) {
+    var W = Math.max(280, el.clientWidth || 480), rowH = 40, nar = W < 420;
+    var m = { l: nar ? 88 : 100, r: 14, t: 6, b: 40 }, ph = EG.length * rowH, H = m.t + ph + m.b, pw = W - m.l - m.r;
+    var x0 = 15, x1 = 35, X = function (v) { return m.l + (v - x0) / (x1 - x0) * pw; };
+    var s = '<svg role="img" aria-label="' + esc(_t('Chance de empate prevista e frequência real de empates em {g} grupos de jogos', { g: EG.length })) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+    [15, 20, 25, 30, 35].forEach(function (v) {
+      s += '<line class="' + (v === x0 ? 'axis' : 'grid') + '" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>' +
+        '<text x="' + X(v) + '" y="' + (m.t + ph + 18) + '" text-anchor="middle">' + _n(v) + '%</text>';
+    });
+    s += '<line class="ref-line" x1="' + X(taxaEmp) + '" x2="' + X(taxaEmp) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>';
+    s += '<text x="' + (m.l + pw / 2) + '" y="' + (H - 2) + '" text-anchor="middle">' + esc(_t('Chance de empate')) + '</text>';
+    EG.forEach(function (g, i) {
+      var y = m.t + i * rowH + rowH / 2, p = 100 * g.prevista, r = realEmp(g);
+      s += '<text class="lbl" x="' + (m.l - 10) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(faixaEmp(g)) + '</text>';
+      s += '<line class="link" x1="' + X(p) + '" x2="' + X(r) + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<circle cx="' + X(p) + '" cy="' + y + '" r="5.5" fill="' + CE.prev + '"><title>' + esc(_t('Prevista: {p}', { p: pct(p) })) + '</title></circle>';
+      s += '<circle cx="' + X(r) + '" cy="' + y + '" r="5.5" fill="' + CE.real + '"><title>' + esc(_t('Empates: {a} de {n} ({p})', { a: g.empates, n: g.jogos, p: pct(r) })) + '</title></circle>';
+    });
+    el.innerHTML = s + '</svg>';
+  }
+  $('tb-emp').innerHTML = tabela(_t('Chance de empate prevista × empates reais'),
+    [{ t: _t('Chance prevista@@faixa'), l: 1 }, { t: _t('Jogos') }, { t: _t('Previsto@@coluna') }, { t: _t('Empates@@grupo') }, { t: _t('Frequência real') }],
+    EG.map(function (g) { return '<tr>' + th(esc(faixaEmp(g))) + td(_n(g.jogos)) + td(pct(100 * g.prevista)) + td(_n(g.empates)) + td(b(pct(realEmp(g)))) + '</tr>'; }));
+  var restoEmp = EG.slice(1).map(realEmp);
+  $('ref-emp').textContent = _t('Na média, bateu: previu {p} e houve {r} de empates. O modelo reconhece os jogos com pouca chance de empate (primeiro grupo), mas nos outros quatro a frequência real ficou entre {a} e {b}, por mais que a previsão subisse. A maior chance de empate que ele deu na temporada foi {max}.', {
+    p: pct(100 * E.prevista), r: pct(taxaEmp), a: pct(Math.min.apply(null, restoEmp)), b: pct(Math.max.apply(null, restoEmp)), max: pct(100 * E.max) });
+
+  var rotPlacar = { '0-0': '0×0', '1-1': '1×1', '2-2+': _t('2×2 ou mais') };
+  var linhaPlacar = function (rot, prev, reais) {
+    return '<tr>' + th(esc(rot)) + td(pct(100 * prev)) + td(b(pct(100 * reais / E.jogos))) + td(_n(Math.round(prev * E.jogos))) + td(_n(reais)) + '</tr>';
+  };
+  $('tb-placar').innerHTML = tabela(_t('Empates por placar'),
+    [{ t: _t('Placar'), l: 1 }, { t: _t('Previsto@@coluna') }, { t: _t('Real@@coluna') }, { t: _t('Jogos esperados') }, { t: _t('Jogos reais') }],
+    E.placares.map(function (x) { return linhaPlacar(rotPlacar[x.placar], x.prevista, x.reais); }).concat([linhaPlacar(_t('Todos os empates'), E.prevista, E.empates)]), 'placar');
+  var P0 = E.placares[0], P1 = E.placares[1];
+  $('ref-placar').textContent = _t('O total bateu, mas a mistura não: o modelo esperava {e0} jogos 0×0 e houve {r0}; esperava {e1} jogos 1×1 e houve {r1}. Com uma temporada só, a diferença pode ser acaso.', {
+    e0: _n(Math.round(P0.prevista * E.jogos)), r0: _n(P0.reais), e1: _n(Math.round(P1.prevista * E.jogos)), r1: _n(P1.reais) });
+
+  $('kpis-emp').innerHTML =
+    kpi(_t('Separa os jogos que empatam?'), pct(100 * E.auc), _t('Parcela dos pares (um jogo que empatou × um que não empatou) em que o que empatou tinha recebido mais chance de empate. 50% seria sorteio.')) +
+    kpi(_t('Brier do empate'), fx(E.brier, 4), _t('Chutar sempre a taxa real da temporada, que só se conhece no fim: {x} (menor é melhor).', { x: fx(E.brierTaxaReal, 4) })) +
+    kpi(_t('Correção de Dixon-Coles'), pct(100 * E.semCorrecao) + ' → ' + pct(100 * E.prevista), _t('Chance média de empate sem e com a correção. O ρ estimado ficou entre {a} e {b} nos {n} reajustes, praticamente zero.', { a: fx(E.rho.min, 3), b: fx(E.rho.max, 3), n: _n(E.rho.reajustes) }));
+
   /* ───── palpites marcantes ───── */
   $('lead-pal').textContent = _t('Os jogos em que o modelo mais se enganou e os palpites mais seguros que se confirmaram.');
   var linhaJogo = function (j, mostra) {
@@ -327,6 +403,7 @@
   $('lead-tempo').textContent = _t('Em cada ponto do ano, o modelo simulou o resto da temporada ({n} simulações) só com os dados até aquela rodada.', { n: _n(D.simulacoes) });
   legenda($('lg-titulo'), S_TIT); legenda($('lg-queda'), S_QUE);
   var redesenha = function () {
+    desenhaEmpates($('ch-emp'));
     desenha($('ch-titulo'), S_TIT, _t('Chance de título de {a} e {b} ao longo da temporada', { a: nome('flamengo'), b: nome('palmeiras') }));
     desenha($('ch-queda'), S_QUE, _t('Chance de rebaixamento de {a}, {b}, {c}, {d} e {e} ao longo da temporada', { a: nome('remo'), b: nome('chapecoense'), c: nome('botafogo'), d: nome('internacional'), e: nome('mirassol') }));
   };
@@ -358,6 +435,7 @@
   ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
   $('ul-erros').innerHTML = [
     _t('Empates: o modelo não apontou nenhum como resultado mais provável, e houve {n} no ano.', { n: b(_n(R.D.jogos)) }),
+    _t('Empates, jogo a jogo: a chance média bateu ({p} prevista, {r} real), mas o modelo não separou os jogos que iam empatar dos outros: acertou a ordem em {auc} dos pares, quase um sorteio.', { p: pct(100 * E.prevista), r: pct(taxaEmp), auc: b(pct(100 * E.auc)) }),
     _t('O título: {p} foi o favorito até a rodada {r}, com {x} de chance na rodada {r19} contra {y} do {f}; {f} só virou favorito na rodada {r2}.', { p: nome('palmeiras'), r: ultPalm, x: b(pct(c1.titulo.palmeiras, 0)), r19: c1.rodada, y: pct(c1.titulo.flamengo, 0), f: nome('flamengo'), r2: primFla }),
     _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato. Na rodada {r24} a chance de rebaixamento era de {q}.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0), r24: inter.rodada, q: pct(inter.queda[menor.t], 0) }),
     _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),

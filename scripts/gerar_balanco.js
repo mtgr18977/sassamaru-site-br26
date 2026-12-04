@@ -39,15 +39,20 @@ const r1 = (x) => Math.round(x * 10) / 10, r3 = (x) => Math.round(x * 1000) / 10
 // ── 1. previsões walk-forward, jogo a jogo ──
 const rodadas = [...new Set(atual.map((g) => g.round))].sort((a, b) => a - b);
 let modelo = null, ultimo = -Infinity;
-const J = [];
+const J = [], rhos = [];
 for (const rd of rodadas) {
-  if (!modelo || rd - ultimo >= REFIT) { modelo = M.buildModel(toRows(anterior.concat(atual.filter((g) => g.round < rd))), { trainFromSeason: 0 }); ultimo = rd; }
+  if (!modelo || rd - ultimo >= REFIT) { modelo = M.buildModel(toRows(anterior.concat(atual.filter((g) => g.round < rd))), { trainFromSeason: 0 }); ultimo = rd; rhos.push(modelo.dc.rho); }
   for (const g of atual.filter((x) => x.round === rd)) {
     const p = M.predictMatch(g.home, g.away, modelo);
     const real = g.hg > g.ag ? 0 : g.hg === g.ag ? 1 : 2;
     const pr = [p.pH, p.pD, p.pA];
     const pick = pr.indexOf(Math.max(...pr));
-    J.push({ rodada: rd, home: g.home, away: g.away, hg: g.hg, ag: g.ag, pr, real, pick, preal: pr[real], conf: pr[pick], lamH: p.lamH, lamA: p.lamA, best: p.bestScore });
+    // placares de empate (grade já com a correção de Dixon-Coles) e a chance de empate sem a correção (Poisson puro, mesmos λ)
+    const tot = [...p.scoreAdj.values()].reduce((s, v) => s + v, 0);
+    let pD0 = 0, t0 = 0;
+    for (let h = 0; h <= p.maxGoals; h++) for (let a = 0; a <= p.maxGoals; a++) { const v = M.poissonProb(p.lamH, h) * M.poissonProb(p.lamA, a); t0 += v; if (h === a) pD0 += v; }
+    J.push({ rodada: rd, home: g.home, away: g.away, hg: g.hg, ag: g.ag, pr, real, pick, preal: pr[real], conf: pr[pick], lamH: p.lamH, lamA: p.lamA, best: p.bestScore,
+      p00: p.scoreAdj.get('0,0') / tot, p11: p.scoreAdj.get('1,1') / tot, pD0: pD0 / t0 });
   }
 }
 const n = J.length, soma = (f) => J.reduce((s, j) => s + f(j), 0);
@@ -75,7 +80,33 @@ const confianca = FAIXAS.map(([a, b]) => {
   const g = J.filter((j) => j.conf >= a && j.conf < b);
   return { de: a, ate: Math.min(b, 1), jogos: g.length, acertos: g.filter((j) => j.pick === j.real).length, prevista: r3(g.reduce((s, j) => s + j.conf, 0) / g.length) };
 });
-const jogoOut = (j) => ({ rodada: j.rodada, mandante: nome(j.home), visitante: nome(j.away), gm: j.hg, gv: j.ag, pH: r3(j.pr[0]), pD: r3(j.pr[1]), pA: r3(j.pr[2]), preal: r3(j.preal) });
+// empates: a chance de empate que o modelo deu a cada jogo bate com a frequência real? (o 1X2 nunca aponta empate, então
+// a pergunta só se responde olhando a probabilidade). Cinco grupos iguais, do menor para o maior risco de empate.
+const r4 = (x) => Math.round(x * 10000) / 10000;
+const GRUPOS = 5, porPD = J.slice().sort((a, b) => a.pr[1] - b.pr[1]);
+const ehEmpate = (j) => j.real === 1;
+const nEmpates = J.filter(ehEmpate).length, taxaEmp = nEmpates / n;
+let paresAcima = 0;   // AUC: em quantos pares (empatou × não empatou) o que empatou recebeu mais chance de empate
+for (const a of J.filter(ehEmpate)) for (const c of J.filter((j) => !ehEmpate(j))) paresAcima += a.pr[1] > c.pr[1] ? 1 : a.pr[1] === c.pr[1] ? 0.5 : 0;
+const empates = {
+  jogos: n, empates: nEmpates,
+  prevista: r3(soma((j) => j.pr[1]) / n), semCorrecao: r3(soma((j) => j.pD0) / n),
+  min: r3(porPD[0].pr[1]), max: r3(porPD[n - 1].pr[1]),
+  grupos: Array.from({ length: GRUPOS }, (_, i) => {
+    const g = porPD.slice(Math.round((i * n) / GRUPOS), Math.round(((i + 1) * n) / GRUPOS));
+    return { de: r3(g[0].pr[1]), ate: r3(g[g.length - 1].pr[1]), jogos: g.length, prevista: r3(g.reduce((s, j) => s + j.pr[1], 0) / g.length), empates: g.filter(ehEmpate).length };
+  }),
+  placares: [
+    { placar: '0-0', prevista: r3(soma((j) => j.p00) / n), reais: J.filter((j) => j.hg === 0 && j.ag === 0).length },
+    { placar: '1-1', prevista: r3(soma((j) => j.p11) / n), reais: J.filter((j) => j.hg === 1 && j.ag === 1).length },
+    { placar: '2-2+', prevista: r3(soma((j) => j.pr[1] - j.p00 - j.p11) / n), reais: J.filter((j) => j.hg === j.ag && j.hg >= 2).length },
+  ],
+  brier: r4(soma((j) => (j.pr[1] - (ehEmpate(j) ? 1 : 0)) ** 2) / n),
+  brierTaxaReal: r4(soma((j) => (taxaEmp - (ehEmpate(j) ? 1 : 0)) ** 2) / n),
+  auc: r3(paresAcima / (nEmpates * (n - nEmpates))),
+  rho: { min: r3(Math.min(...rhos)), max: r3(Math.max(...rhos)), reajustes: rhos.length },
+};
+const jogoOut = (j) =>({ rodada: j.rodada, mandante: nome(j.home), visitante: nome(j.away), gm: j.hg, gv: j.ag, pH: r3(j.pr[0]), pD: r3(j.pr[1]), pA: r3(j.pr[2]), preal: r3(j.preal) });
 const maioresErros = J.slice().sort((a, b) => a.preal - b.preal).slice(0, 6).map(jogoOut);
 const maioresAcertos = J.filter((j) => j.pick === j.real).sort((a, b) => b.conf - a.conf).slice(0, 5).map(jogoOut);
 
@@ -127,9 +158,9 @@ checkpoints.forEach((c) => {
 const dados = {
   competicao: 'serie-a', temporada: 2026, simulacoes: SIMULACOES, refitACada: REFIT,
   campeao: tabelaFinal[0], rebaixados: tabelaFinal.slice(-4), classificacaoFinal: tabelaFinal.map((t) => ({ t, nome: nome(t), pts: ptsFinais[t] })),
-  geral, porResultado, porFase, confianca, maioresErros, maioresAcertos, clubes, checkpoints,
+  geral, porResultado, porFase, confianca, empates, maioresErros, maioresAcertos, clubes, checkpoints,
 };
-if (process.argv.includes('--stdout')) { console.log(JSON.stringify({ geral, porResultado, porFase }, null, 1)); process.exit(0); }
+if (process.argv.includes('--stdout')) { console.log(JSON.stringify({ geral, porResultado, porFase, empates }, null, 1)); process.exit(0); }
 const corpo = JSON.stringify(dados, null, 1);
 fs.writeFileSync(path.join(ROOT, 'datasets/balanco-2026.js'),
 `/* Balanço da temporada 2026 da Série A (previsões walk-forward jogo a jogo + projeções ao longo do ano).
