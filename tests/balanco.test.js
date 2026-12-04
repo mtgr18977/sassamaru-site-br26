@@ -41,6 +41,7 @@ section('Empates: chance prevista × frequência real');
   ok(soma(E.placares, (p) => p.reais) === E.empates, '0×0 + 1×1 + 2×2 ou mais = todos os empates');
   ok(Math.abs(soma(E.placares, (p) => p.prevista) - E.prevista) < 0.003, 'chances por placar somam a chance de empate');
   ok(E.auc > 0 && E.auc < 1 && E.brier > 0 && E.brierTaxaReal > 0, 'AUC e Brier dentro dos limites');
+  ok(E.max < 1 / 3 && emp.apontados === 0, 'chance de empate sempre abaixo de 1/3, então o empate nunca é o resultado mais provável (a barra do empate é zero)');
   ok(E.rho.reajustes === Math.ceil(38 / D.refitACada) && E.rho.min <= E.rho.max, `ρ registrado nos ${Math.ceil(38 / D.refitACada)} reajustes`);
 }
 
