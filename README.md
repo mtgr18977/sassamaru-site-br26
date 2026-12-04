@@ -9,7 +9,7 @@ A barra de abas no topo (`shell/shell.js` + `shell/shell.css`, injetada em todas
 | Aba | Página | O que faz |
 |-----|--------|-----------|
 | Início | `index.html` | Apresenta o app, estado dos dados e precisão do modelo |
-| Série A | `apps/index.html?comp=serie-a` | Rodada de hoje e contagem regressiva; previsão 1X2, odds e placares. Sub-aba **Simulação da temporada** (`simulacoes/bench-brasileirao2026.html`): Monte Carlo do resto de 2026 |
+| Série A | `apps/index.html?comp=serie-a` | Rodada de hoje e contagem regressiva; previsão 1X2, odds e placares. Sub-aba **Simulação da temporada** (`simulacoes/bench-brasileirao2026.html`): Monte Carlo do resto de 2026 (com a temporada encerrada, mostra só a classificação final). Sub-aba **Balanço da temporada** (`apps/balanco.html`): quanto o modelo acertou e errou em 2026, jogo a jogo, por clube e nas projeções de título e rebaixamento |
 | Série B | `apps/index.html?comp=serie-b` | Mesma previsão de rodada para a Série B (2007–2026) |
 | Clubes | `apps/clubes.html` | Escudo de cada clube da Série A e da Série B; o modal mostra as chances na temporada (título, G4, G8, Sul-Americana e cair na A; G2, G6 e cair na B) |
 | Seleções | `apps/bench-selecoes.html` | Previsão de partidas entre seleções |

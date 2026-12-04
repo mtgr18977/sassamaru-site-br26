@@ -15,7 +15,7 @@ try { ({ chromium } = require('playwright')); axeSrc = require('fs').readFileSyn
 catch (e) { console.error('Faltam dependências: npm i --no-save axe-core playwright'); process.exit(2); }
 
 const BASE = (process.argv[2] || 'http://localhost:8000').replace(/\/$/, '');
-const PAGES = ['index.html', 'apps/index.html?comp=serie-a', 'apps/index.html?comp=serie-b', 'apps/tabela.html', 'apps/tabela.html?comp=serie-b',
+const PAGES = ['index.html', 'apps/index.html?comp=serie-a', 'apps/index.html?comp=serie-b', 'apps/tabela.html', 'apps/tabela.html?comp=serie-b', 'apps/balanco.html',
   'apps/clubes.html', 'apps/bench-selecoes.html', 'simulacoes/bench-brasileirao2026.html', 'simulacoes/bench-copa2026.html', 'bench-docs.html'];
 
 (async () => {

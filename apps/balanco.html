@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="description" content="Balanço da temporada 2026 da Série A: quanto o modelo acertou e errou, jogo a jogo, por clube e nas projeções de título e rebaixamento." />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Balanço da temporada — Sassamaru 2026</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#1A4731" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sassamaru" />
+  <link rel="apple-touch-icon" href="../icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="../i18n/i18n.js"></script>
+  <link rel="stylesheet" href="../shell/shell.css"/>
+  <script src="../shell/shell.js"></script>
+  <script src="../modelos/clubes.js"></script>
+  <script src="../datasets/balanco-2026.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#F7F6F2; --surface:#FFFFFF; --border:#E2E0D9; --text:#141412; --muted:#7A786F;
+      --accent:#1A4731; --accent-lt:#EBF3EE;
+      --shadow:0 1px 3px rgba(0,0,0,.08); --radius:6px;
+      /* cores de gráfico (paleta categórica validada; o escuro usa os passos próprios) */
+      --v-blue:#257de0; --v-orange:#f47230; --v-aqua:#00b894; --v-yellow:#f2a600; --v-red:#ec4647;
+      --mono:'IBM Plex Mono', ui-monospace, monospace; --sans:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    }
+    html[data-theme="dark"] { --v-blue:#338ced; --v-orange:#e76624; --v-aqua:#00a888; --v-yellow:#d28e05; --v-red:#eb6263; }
+    html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 64px; }
+    main:focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    header { padding: 26px 0 20px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 22px; font-weight: 600; letter-spacing: -.5px; }
+    header p { font: 400 13px/1.45 var(--mono); color: var(--muted); margin-top: 4px; max-width: 70ch; }
+    h2 { font-size: 17px; font-weight: 600; letter-spacing: -.3px; margin: 30px 0 4px; }
+    h2 + .lead { font: 400 13px/1.5 var(--mono); color: var(--muted); margin-bottom: 14px; max-width: 78ch; }
+    h3 { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+    .scroll { overflow-x: auto; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .grid2 > .card { min-width: 0; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+    /* números-chave */
+    .kpi b { display: block; font: 600 28px/1.1 var(--sans); letter-spacing: -.5px; }
+    .kpi span { display: block; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; }
+    .kpi small { display: block; font: 400 12.5px/1.4 var(--mono); color: var(--muted); margin-top: 6px; }
+
+    /* barras horizontais */
+    .bar-row { display: grid; grid-template-columns: 8.5em 1fr; gap: 4px 12px; align-items: center; padding: 7px 0; }
+    .bar-lbl { font-size: 14px; }
+    .bar-track { height: 16px; background: var(--s-sunk); border-radius: 4px; overflow: hidden; }
+    .bar-track i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--v-blue); }
+    .bar-track i.alt { background: var(--v-orange); }
+    .bar-val { grid-column: 2; font: 400 12.5px var(--mono); color: var(--muted); }
+    .bar-val b { color: var(--text); font-weight: 500; }
+    .ref { font: 400 12.5px/1.45 var(--mono); color: var(--muted); margin-top: 8px; }
+
+    /* tabelas */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    caption { text-align: left; }
+    th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    th { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: var(--s-sunk); }
+    th.l, td.l { text-align: left; }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    tbody th { font-weight: 400; font-family: inherit; text-transform: none; letter-spacing: 0; color: var(--text); background: none; font-size: 14px; }
+    td.jg { white-space: normal; min-width: 13em; }
+    .clube { display: inline-flex; align-items: center; gap: 8px; }
+    .ebox { display: inline-flex; flex: none; width: 20px; height: 24px; }
+    .ebox .escudo, .ebox .escudo-img { width: 20px; height: 24px; object-fit: contain; }
+    .pos { color: var(--s-ok-fg); font-weight: 600; }
+    .neg { color: var(--s-bad-fg); font-weight: 600; }
+
+    /* barra divergente (pontos reais − esperados): azul acima, vermelho abaixo, sempre com o número ao lado */
+    td.dv { min-width: 190px; }
+    .dvw { display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 16px; position: relative; }
+    .dvw::before { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--s-line); }
+    .dvw i { display: block; height: 12px; }
+    .dvw i.p { grid-column: 2; background: var(--v-blue); border-radius: 0 3px 3px 0; }
+    .dvw i.n { grid-column: 1; justify-self: end; background: var(--v-red); border-radius: 3px 0 0 3px; }
+
+    /* gráficos de linha */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; font: 400 13px var(--mono); color: var(--muted); list-style: none; }
+    .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; border-radius: 2px; }
+    .legend i.dash { border-top-style: dashed; }
+    .linechart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .linechart text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+    .linechart text.lbl { fill: var(--text); font-weight: 500; }
+    .linechart .grid { stroke: var(--border); stroke-width: 1; }
+    .linechart .axis { stroke: var(--s-line); stroke-width: 1; }
+    .linechart circle { stroke: var(--surface); stroke-width: 2; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font: 500 13px var(--mono); color: var(--text); min-height: 32px; display: flex; align-items: center; }
+    summary::before { content: '▸'; margin-right: 8px; color: var(--muted); }
+    details[open] > summary::before { content: '▾'; }
+    details > .scroll { margin-top: 6px; }
+
+    ul.pontos { list-style: none; display: grid; gap: 10px; }
+    ul.pontos li { padding-left: 22px; position: relative; font-size: 14.5px; line-height: 1.5; }
+    ul.pontos li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--v-blue); }
+    ul.erros li::before { background: var(--v-red); border-radius: 2px; }
+    .nota { font: 400 12.5px/1.55 var(--mono); color: var(--muted); margin-top: 26px; max-width: 90ch; }
+
+    @media (max-width: 760px) {
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .bar-row { grid-template-columns: 7em 1fr; }
+      th, td { padding: 8px 8px; }
+      td.dv { min-width: 150px; }
+    }
+    @media (max-width: 520px) { .dvw { display: none; } td.dv { min-width: 0; } td.dv div { justify-content: flex-end; } .clube { gap: 6px; } }
+    @media (pointer: coarse) { summary { min-height: 44px; } }
+  </style>
+</head>
+<body>
+<main id="conteudo" class="wrap" tabindex="-1">
+  <header role="none">
+    <h1>Balanço da temporada 26 — Campeonato Brasileiro Série A</h1>
+    <p id="sub"></p>
+  </header>
+
+  <section>
+    <h2 id="h-num">Em números</h2>
+    <p class="lead" id="lead-num"></p>
+    <div class="grid3" id="kpis"></div>
+  </section>
+
+  <section>
+    <h2 id="h-jogo">Jogo a jogo: onde acertamos e onde erramos</h2>
+    <p class="lead" id="lead-jogo"></p>
+    <div class="grid2">
+      <div class="card"><h3>Acerto por resultado real</h3><div id="ch-res"></div><p class="ref" id="ref-res"></p></div>
+      <div class="card"><h3>Acerto por fase da temporada</h3><div id="ch-fase"></div><p class="ref" id="ref-fase"></p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Confiança do modelo × acerto</h3><div class="scroll" id="tb-conf"></div><p class="ref" id="ref-conf"></p></div>
+  </section>
+
+  <section>
+    <h2 id="h-pal">Palpites que marcaram a temporada</h2>
+    <p class="lead" id="lead-pal"></p>
+    <div class="grid2">
+      <div class="card"><h3>Maiores erros</h3><div class="scroll" id="tb-erros"></div></div>
+      <div class="card"><h3>Acertos mais confiantes</h3><div class="scroll" id="tb-acertos"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="h-clu">Clubes: pontos reais × pontos esperados</h2>
+    <p class="lead" id="lead-clu"></p>
+    <div class="card scroll" id="tb-clubes"></div>
+  </section>
+
+  <section>
+    <h2 id="h-tempo">Título e rebaixamento ao longo do ano</h2>
+    <p class="lead" id="lead-tempo"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Chance de título</h3>
+        <ul class="legend" id="lg-titulo"></ul>
+        <div class="linechart" id="ch-titulo"></div>
+        <details><summary>Ver os números</summary><div class="scroll" id="tb-titulo"></div></details>
+      </div>
+      <div class="card">
+        <h3>Chance de rebaixamento</h3>
+        <ul class="legend" id="lg-queda"></ul>
+        <div class="linechart" id="ch-queda"></div>
+        <details><summary>Ver os números</summary><div class="scroll" id="tb-queda"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="h-fim">O que ficou</h2>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>Onde acertamos</h3><ul class="pontos" id="ul-acertos"></ul></div>
+      <div class="card"><h3>Onde erramos</h3><ul class="pontos erros" id="ul-erros"></ul></div>
+    </div>
+  </section>
+
+  <p class="nota" id="nota"></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var D = window.BALANCO, Clubes = window.Clubes;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fx = function (x, d) { return _n(x, { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var pct = function (x, d) { return fx(x, d == null ? 1 : d) + '%'; };            // x em 0–100
+  var sinal = function (x, d) { var v = fx(Math.abs(x), d || 0); return (x > 0 ? '+' : x < 0 ? '−' : '') + v; };
+  var b = function (s) { return '<b>' + esc(s) + '</b>'; };
+  var nomeDe = {}; D.clubes.forEach(function (c) { nomeDe[c.t] = c.nome; });
+  var nome = function (t) { return nomeDe[t] || t; };
+  var G = D.geral, R = {}; D.porResultado.forEach(function (r) { R[r.res] = r; });
+  var chk = function (r) { for (var i = 0; i < D.checkpoints.length; i++) if (D.checkpoints[i].rodada === r) return D.checkpoints[i]; return null; };
+  var first = D.checkpoints[0], last = D.checkpoints[D.checkpoints.length - 1];
+
+  function escudo(chave, n) { return Clubes ? '<span class="ebox">' + Clubes.escudoImg(chave, n, '../') + '</span>' : ''; }
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!Clubes || !img || img.tagName !== 'IMG' || img.className !== 'escudo-img') return;
+    img.parentNode.innerHTML = Clubes.escudoSvg(img.getAttribute('data-chave'), img.getAttribute('data-nome'));
+  }, true);
+
+  function tabela(caption, cols, linhas, cls) {
+    return '<table' + (cls ? ' class="' + cls + '"' : '') + '><caption class="sr-only">' + esc(caption) + '</caption><thead><tr>' +
+      cols.map(function (c, i) { return '<th scope="col"' + (c.l ? ' class="l"' : '') + '>' + c.t + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.join('') + '</tbody></table>';
+  }
+  var th = function (inner) { return '<th scope="row" class="l">' + inner + '</th>'; };
+  var td = function (inner, cls) { return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>'; };
+
+  /* ───── cabeçalho e números-chave ───── */
+  $('sub').textContent = _t('O que o modelo previu, jogo a jogo, e o que aconteceu nas 38 rodadas. Cada previsão usa só o que já tinha acontecido até a rodada (sem enxergar o futuro).');
+  $('lead-num').textContent = _t('{campeao} foi campeão com {pts} pontos; {r1}, {r2}, {r3} e {r4} foram rebaixados.', {
+    campeao: nome(D.campeao), pts: D.classificacaoFinal[0].pts, r1: nome(D.rebaixados[0]), r2: nome(D.rebaixados[1]), r3: nome(D.rebaixados[2]), r4: nome(D.rebaixados[3]) });
+  var kpi = function (rot, val, sub) { return '<div class="card kpi"><span>' + esc(rot) + '</span><b>' + esc(val) + '</b><small>' + esc(sub) + '</small></div>'; };
+  $('kpis').innerHTML =
+    kpi(_t('Acerto do resultado (1X2)'), pct(100 * G.acertos / G.jogos), _t('{a} de {n} jogos', { a: _n(G.acertos), n: _n(G.jogos) })) +
+    kpi(_t('Log-loss do modelo'), fx(G.logLoss, 3), _t('Taxa-base fixa 47/27/26: {x} (menor é melhor)', { x: fx(G.logLossBase, 3) })) +
+    kpi(_t('Placar exato'), pct(100 * G.placarExato / G.jogos), _t('{a} de {n} jogos', { a: _n(G.placarExato), n: _n(G.jogos) })) +
+    kpi(_t('Empates apontados'), _t('{a} de {n}', { a: _n(R.D.apontados), n: _n(R.D.jogos) }), _t('O modelo nunca deu empate como resultado mais provável.')) +
+    kpi(_t('Gols por jogo'), fx(G.golsPrevistos, 2) + ' × ' + fx(G.golsReais, 2), _t('Previstos × reais: o modelo subestimou os gols.'));
+
+  /* ───── jogo a jogo ───── */
+  $('lead-jogo').textContent = _t('O resultado mais provável segundo o modelo contra o que aconteceu em campo.');
+  var barra = function (rot, valor, texto, alt) {
+    return '<div class="bar-row"><span class="bar-lbl">' + esc(rot) + '</span><div class="bar-track" aria-hidden="true"><i' + (alt ? ' class="alt"' : '') + ' style="width:' + Math.max(0, Math.min(100, valor)) + '%"></i></div><span class="bar-val">' + texto + '</span></div>';
+  };
+  var rotRes = { H: _t('Mandante venceu'), D: _t('Empate@@resultado'), A: _t('Visitante venceu') };
+  $('ch-res').innerHTML = ['H', 'D', 'A'].map(function (k) {
+    var r = R[k], p = 100 * r.acertos / r.jogos;
+    return barra(rotRes[k], p, b(pct(p, 0)) + ' · ' + esc(_t('{a} de {n}', { a: _n(r.acertos), n: _n(r.jogos) })), k === 'D');
+  }).join('');
+  $('ref-res').textContent = _t('Barra = parcela dos jogos de cada resultado que o modelo apontou como mais provável. Apontou o mandante em {h} jogos e o visitante em {v}.', { h: _n(R.H.apontados), v: _n(R.A.apontados) });
+  var piorFase = D.porFase.reduce(function (m, f) { return f.acertos / f.jogos < m.acertos / m.jogos ? f : m; });
+  $('ch-fase').innerHTML = D.porFase.map(function (f) {
+    var p = 100 * f.acertos / f.jogos;
+    return barra(_t('Rodadas {de}–{ate}', { de: f.de, ate: f.ate }), p, b(pct(p, 0)) + ' · ' + esc(_t('log-loss {x}', { x: fx(f.logLoss, 3) })), f === piorFase);
+  }).join('');
+  $('ref-fase').textContent = _t('Em laranja, a pior fase: nas rodadas {de} a {ate} o modelo acertou só {p}.', { de: piorFase.de, ate: piorFase.ate, p: pct(100 * piorFase.acertos / piorFase.jogos, 0) });
+
+  $('tb-conf').innerHTML = tabela(_t('Confiança do modelo × acerto'),
+    [{ t: _t('Confiança no favorito'), l: 1 }, { t: _t('Jogos') }, { t: _t('Previsto@@coluna') }, { t: _t('Acertos') }, { t: _t('Acerto real') }],
+    D.confianca.map(function (c) {
+      var faixa = c.de === 0 ? _t('menos de {a}', { a: pct(100 * c.ate, 0) }) : c.ate >= 1 ? _t('{a} ou mais', { a: pct(100 * c.de, 0) }) : _t('{a} a {b}', { a: pct(100 * c.de, 0), b: pct(100 * c.ate, 0) });
+      return '<tr>' + th(esc(faixa)) + td(_n(c.jogos)) + td(pct(100 * c.prevista, 0)) + td(_n(c.acertos)) + td(b(pct(100 * c.acertos / c.jogos, 0))) + '</tr>';
+    }));
+  var topo = D.confianca[D.confianca.length - 1];
+  $('ref-conf').textContent = _t('Um modelo bem calibrado acerta, em cada faixa, perto do que previu. Nas três primeiras faixas foi assim; na mais confiante, o modelo previu {p} e acertou {a}.', { p: pct(100 * topo.prevista, 0), a: pct(100 * topo.acertos / topo.jogos, 0) });
+
+  /* ───── palpites marcantes ───── */
+  $('lead-pal').textContent = _t('Os jogos em que o modelo mais se enganou e os palpites mais seguros que se confirmaram.');
+  var linhaJogo = function (j, mostra) {
+    var rotulo = j.mandante + ' ' + j.gm + '×' + j.gv + ' ' + j.visitante;
+    return '<tr>' + td(_n(j.rodada), 'l') + '<td class="l jg">' + esc(rotulo) + '</td>' + td(mostra(j)) + '</tr>';
+  };
+  var colsJogo = function (ult) { return [{ t: _t('Rodada'), l: 1 }, { t: _t('Jogo'), l: 1 }, { t: ult }]; };
+  $('tb-erros').innerHTML = tabela(_t('Maiores erros'), colsJogo(_t('Chance dada ao que ocorreu')),
+    D.maioresErros.map(function (j) { return linhaJogo(j, function (x) { return b(pct(100 * x.preal, 0)); }); }));
+  $('tb-acertos').innerHTML = tabela(_t('Acertos mais confiantes'), colsJogo(_t('Chance dada ao vencedor')),
+    D.maioresAcertos.map(function (j) { return linhaJogo(j, function (x) { return b(pct(100 * x.preal, 0)); }); }));
+
+  /* ───── clubes ───── */
+  var cl = D.clubes, maxDif = Math.max.apply(null, cl.map(function (c) { return Math.abs(c.reais - c.esperados); }));
+  var maior = cl[0], menor = cl[cl.length - 1];
+  $('lead-clu').textContent = _t('Os pontos esperados somam, jogo a jogo, a chance de vitória (3 pontos) e de empate (1) que o modelo deu antes de cada partida. A diferença mostra quem rendeu mais ou menos do que o previsto.');
+  $('tb-clubes').innerHTML = tabela(_t('Pontos reais × esperados por clube'),
+    [{ t: _t('Clube@@coluna'), l: 1 }, { t: _t('Reais') }, { t: _t('Esperados') }, { t: _t('Diferença'), l: 1 }],
+    cl.map(function (c) {
+      var dif = c.reais - c.esperados, w = Math.abs(dif) / maxDif * 100;
+      return '<tr>' + th('<span class="clube">' + escudo(c.t, c.nome) + '<span>' + esc(c.nome) + '</span></span>') + td(_n(c.reais)) + td(fx(c.esperados, 1)) +
+        '<td class="l dv"><div style="display:flex;align-items:center;gap:8px"><div class="dvw" style="flex:1" aria-hidden="true"><i class="' + (dif >= 0 ? 'p' : 'n') + '" style="width:' + w + '%"></i></div>' +
+        '<span class="' + (dif >= 0 ? 'pos' : 'neg') + '" style="min-width:3.4em;text-align:right">' + sinal(dif, 1) + '</span></div></td></tr>';
+    }), 'clubes');
+
+  /* ───── gráficos de linha ───── */
+  var COR = { azul: 'var(--v-blue)', laranja: 'var(--v-orange)', agua: 'var(--v-aqua)', amarelo: 'var(--v-yellow)', cinza: 'var(--s-faint)' };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function desenha(el, series, rotulo) {
+    var W = Math.max(280, el.clientWidth || 480), H = 290, nar = W < 480;
+    var m = { l: 40, r: nar ? 96 : 116, t: 12, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var x0 = 5, x1 = 37, X = function (r) { return m.l + (r - x0) / (x1 - x0) * pw; }, Y = function (v) { return m.t + (1 - v / 100) * ph; };
+    var s = '<svg role="img" aria-label="' + esc(rotulo) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+    [0, 25, 50, 75, 100].forEach(function (v) { s += '<line class="' + (v === 0 ? 'axis' : 'grid') + '" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + _n(v) + '%</text>'; });
+    [5, 10, 15, 19, 24, 28, 32, 37].forEach(function (r) { s += '<text x="' + X(r) + '" y="' + (m.t + ph + 18) + '" text-anchor="middle">' + _n(r) + '</text>'; });
+    s += '<text x="' + (m.l + pw / 2) + '" y="' + (H - 2) + '" text-anchor="middle">' + esc(_t('Rodada em que a previsão foi feita')) + '</text>';
+    series.forEach(function (se) {
+      var pts = se.pts.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' ');
+      s += '<polyline fill="none" stroke="' + se.cor + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (se.tracejado ? ' stroke-dasharray="5 4"' : '') + ' points="' + pts + '"/>';
+      se.pts.forEach(function (p) { s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" fill="' + se.cor + '"><title>' + esc(se.nome + ' · ' + _t('rodada {r}', { r: p[0] }) + ': ' + pct(p[1])) + '</title></circle>'; });
+    });
+    // rótulos diretos no fim das linhas, com afastamento para não se sobreporem (séries que terminam juntas dividem o rótulo)
+    var fim = [];
+    series.forEach(function (se) {
+      var ult = se.pts[se.pts.length - 1], y = Y(ult[1]), g = null;
+      fim.forEach(function (f) { if (Math.abs(f.y - y) < 3 && !g) g = f; });
+      if (g) g.nomes.push(se.nome); else fim.push({ y: y, nomes: [se.nome] });
+    });
+    fim.sort(function (a, c) { return a.y - c.y; });
+    for (var i = 1; i < fim.length; i++) { var gap = 15 + 7 * (fim[i - 1].nomes.length - 1) + 7 * (fim[i].nomes.length - 1); if (fim[i].y - fim[i - 1].y < gap) fim[i].y = fim[i - 1].y + gap; }
+    fim.forEach(function (f) {   // um nome por linha (séries que terminam juntas ficam empilhadas)
+      s += '<text class="lbl" x="' + (m.l + pw + 10) + '" y="' + (f.y + 4 - (f.nomes.length - 1) * 7) + '">' +
+        f.nomes.map(function (n, i) { return '<tspan x="' + (m.l + pw + 10) + '"' + (i ? ' dy="14"' : '') + '>' + esc(n) + '</tspan>'; }).join('') + '</text>';
+    });
+    el.innerHTML = s + '</svg>';
+  }
+  var legenda = function (el, series) { el.innerHTML = series.map(function (se) { return '<li><i' + (se.tracejado ? ' class="dash"' : '') + ' style="border-color:' + se.cor + '"></i>' + esc(se.nome) + '</li>'; }).join(''); };
+  var serie = function (t, cor, campo, tracejado) {
+    return { nome: nome(t), cor: cor, tracejado: tracejado, pts: D.checkpoints.map(function (c) { return [c.rodada, c[campo][t]]; }) };
+  };
+  var S_TIT = [serie('flamengo', COR.azul, 'titulo'), serie('palmeiras', COR.laranja, 'titulo')];
+  var S_QUE = [serie('remo', COR.azul, 'queda'), serie('chapecoense', COR.laranja, 'queda'), serie('botafogo', COR.agua, 'queda'), serie('internacional', COR.amarelo, 'queda'), serie('mirassol', COR.cinza, 'queda', true)];
+  var ultPalm = 0; D.checkpoints.forEach(function (c) { if (c.favorito === 'palmeiras') ultPalm = c.rodada; });
+  var primFla = 0; D.checkpoints.some(function (c) { if (c.favorito === 'flamengo' && c.rodada > ultPalm) { primFla = c.rodada; return true; } return false; });
+  $('lead-tempo').textContent = _t('Em cada ponto do ano, o modelo simulou o resto da temporada ({n} simulações) só com os dados até aquela rodada.', { n: _n(D.simulacoes) });
+  legenda($('lg-titulo'), S_TIT); legenda($('lg-queda'), S_QUE);
+  var redesenha = function () {
+    desenha($('ch-titulo'), S_TIT, _t('Chance de título de {a} e {b} ao longo da temporada', { a: nome('flamengo'), b: nome('palmeiras') }));
+    desenha($('ch-queda'), S_QUE, _t('Chance de rebaixamento de {a}, {b}, {c}, {d} e {e} ao longo da temporada', { a: nome('remo'), b: nome('chapecoense'), c: nome('botafogo'), d: nome('internacional'), e: nome('mirassol') }));
+  };
+  redesenha();
+  var larg = $('ch-titulo').clientWidth, timer = null;
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { if ($('ch-titulo').clientWidth !== larg) { larg = $('ch-titulo').clientWidth; redesenha(); } }, 120); });
+
+  $('tb-titulo').innerHTML = tabela(_t('Chance de título por rodada'),
+    [{ t: _t('Rodada'), l: 1 }, { t: nome('flamengo') }, { t: nome('palmeiras') }, { t: _t('Erro médio dos pontos finais') }, { t: _t('G6 certos') }, { t: _t('Z4 certos') }],
+    D.checkpoints.map(function (c) {
+      return '<tr>' + th(_n(c.rodada)) + td(pct(c.titulo.flamengo)) + td(pct(c.titulo.palmeiras)) + td(_t('{x} pts', { x: fx(c.erroPontos, 1) })) + td(_t('{a} de 6', { a: c.acertosG6 })) + td(_t('{a} de 4', { a: c.acertosZ4 })) + '</tr>';
+    }));
+  var colunasQueda = ['remo', 'chapecoense', 'botafogo', 'internacional', 'mirassol', 'gremio'];
+  $('tb-queda').innerHTML = tabela(_t('Chance de rebaixamento por rodada'),
+    [{ t: _t('Rodada'), l: 1 }].concat(colunasQueda.map(function (t) { return { t: nome(t) }; })),
+    D.checkpoints.map(function (c) { return '<tr>' + th(_n(c.rodada)) + colunasQueda.map(function (t) { return td(pct(c.queda[t])); }).join('') + '</tr>'; }));
+
+  /* ───── o que ficou ───── */
+  var inter = chk(24), mir = chk(24);
+  var primG6 = 0; D.checkpoints.some(function (c) { if (c.acertosG6 === 6) { primG6 = c.rodada; return true; } return false; });
+  var chapeCedo = D.checkpoints.filter(function (c) { return c.queda.chapecoense >= 98; })[0];
+  var c1 = chk(19);
+  $('ul-acertos').innerHTML = [
+    _t('O favorito da casa: quando apontou o mandante, o modelo acertou {p} ({a} de {n} jogos).', { p: b(pct(100 * R.H.acertos / R.H.apontados, 0)), a: _n(R.H.acertos), n: _n(R.H.apontados) }),
+    _t('A queda de {a} e {b}: já eram as mais ameaçadas na rodada {r0}, e {b} tinha {x} de chance de rebaixamento na rodada {r}.', { a: nome('remo'), b: nome('chapecoense'), x: b(pct(chapeCedo.queda.chapecoense, 0)), r: chapeCedo.rodada, r0: first.rodada }),
+    _t('A projeção de pontos melhorou ao longo do ano: o erro médio caiu de {a} pontos na rodada {r1} para {b} na rodada {r2}.', { a: b(fx(first.erroPontos, 1)), b: b(fx(last.erroPontos, 1)), r1: first.rodada, r2: last.rodada }),
+    _t('Os seis primeiros da tabela: a partir da rodada {r}, o grupo de seis com maior chance de G6 era exatamente o que terminou lá.', { r: primG6 }),
+    _t('Contra a taxa-base: log-loss de {a} contra {b} de quem chutasse sempre 47/27/26 (menor é melhor).', { a: b(fx(G.logLoss, 3)), b: fx(G.logLossBase, 3) }),
+  ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  $('ul-erros').innerHTML = [
+    _t('Empates: o modelo não apontou nenhum como resultado mais provável, e houve {n} no ano.', { n: b(_n(R.D.jogos)) }),
+    _t('O título: {p} foi o favorito até a rodada {r}, com {x} de chance na rodada {r19} contra {y} do {f}; {f} só virou favorito na rodada {r2}.', { p: nome('palmeiras'), r: ultPalm, x: b(pct(c1.titulo.palmeiras, 0)), r19: c1.rodada, y: pct(c1.titulo.flamengo, 0), f: nome('flamengo'), r2: primFla }),
+    _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato. Na rodada {r24} a chance de rebaixamento era de {q}.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0), r24: inter.rodada, q: pct(inter.queda[menor.t], 0) }),
+    _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),
+    _t('Os favoritos mais fortes: com {p} ou mais de confiança o modelo acertou {a} de {n} jogos ({x}), abaixo dos {y} previstos.', { p: pct(100 * topo.de, 0), a: _n(topo.acertos), n: _n(topo.jogos), x: b(pct(100 * topo.acertos / topo.jogos, 0)), y: pct(100 * topo.prevista, 0) }),
+    _t('{m} apareceu com {q} de risco de queda na rodada {r} e se salvou.', { m: nome('mirassol'), q: pct(mir.queda.mirassol, 0), r: mir.rodada }),
+    _t('O meio do ano: nas rodadas {de} a {ate} o acerto caiu para {p}.', { de: piorFase.de, ate: piorFase.ate, p: b(pct(100 * piorFase.acertos / piorFase.jogos, 0)) }),
+  ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+
+  $('nota').textContent = _t('Como foi calculado: as previsões são walk-forward (o modelo é reajustado a cada {k} rodadas só com jogos anteriores). Os pontos esperados vêm das probabilidades de cada jogo; as projeções de título e rebaixamento usam {n} simulações com semente fixa, e os jogos adiados com número de rodada anterior ao ponto de corte entram como já disputados. Dados gerados por scripts/gerar_balanco.js.', { k: D.refitACada, n: _n(D.simulacoes) });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../service-worker.js', { scope: '../' }).catch(function () {});
+})();
+</script>
+</body>
+</html>

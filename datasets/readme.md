@@ -9,6 +9,7 @@ Dados usados pelos modelos. Nenhum arquivo daqui é gerado em tempo de execuçã
 | `serie-b-2026-tabela-cbf.csv` | Tabela básica da CBF da Série B 2026: `rodada, mandante, visitante` dos 380 jogos (rodada real; as datas do PDF são só planejamento). Gerado por `scripts/importar_tabela_cbf.py` | fev 2026 (edição de 06/02) |
 | `campeonato-brasileiro-full_ate_2025.csv` | Variante rica do Brasileirão até 2025 (datas reais, arena, técnico, estado). **Sem uso hoje** — é a fonte para recuperar datas e `log γ` por estádio | 2025 |
 | `results.csv` | Jogos internacionais de seleções desde 1872 (49 000+ linhas) | 2026 |
+| `balanco-2026.js` | Balanço da Série A 2026 (previsões walk-forward jogo a jogo agregadas + projeções ao longo do ano). **Gerado** por `scripts/gerar_balanco.js`, não edite à mão. Lido por `apps/balanco.html` | 4 dez 2026 |
 | `calendario.js` | Calendário 2026 da Série A e da Série B: janelas das rodadas (`concluida` / `confirmada` / `provisoria` / `semdata`), jogos pendentes e confrontos das rodadas detalhadas. Editado à mão | 9 out 2026 |
 | `selecoes.zip` | Fonte original das seleções: `results.csv`, `goalscorers.csv`, `shootouts.csv`, `former_names.csv` (só `results.csv` é usado) | fev 2026 |
 
