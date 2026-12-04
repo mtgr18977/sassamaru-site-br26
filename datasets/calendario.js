@@ -21,7 +21,7 @@
     'serie-a-2026': {
       competicao: 'serie-a',
       temporada: 2026,
-      atualizadoEm: '2026-11-30',
+      atualizadoEm: '2026-12-04',
       fonte: 'CBF (tabela detalhada), conferida em valorfinal.com.br e Wikipedia',
       rodadas: [
         { n: 1,  inicio: '2026-01-28', fim: '2026-01-29', status: C },
@@ -61,24 +61,13 @@
         { n: 35, inicio: '2026-11-14', fim: '2026-11-19', status: C },
         { n: 36, inicio: '2026-11-21', fim: '2026-11-25', status: C },
         { n: 37, inicio: '2026-11-24', fim: '2026-11-29', status: C },
-        { n: 38, inicio: '2026-12-02', fim: '2026-12-02', status: K },
+        { n: 38, inicio: '2026-12-02', fim: '2026-12-02', status: C },
       ],
       // jogos atrasados de rodadas já encerradas (nenhum: Chapecoense 0×2 Vasco, da 21ª, foi jogado)
       pendentes: [
       ],
-      // jogos das próximas rodadas (horário de Brasília) — só as rodadas já detalhadas pela CBF
-      // (só a 38ª, última rodada, tabela de 06/11: todos os jogos juntos, 02/12 às 21h30; a 37ª já está toda no CSV)
+      // temporada encerrada em 02/12 (38 rodadas; a 38ª teve os 10 jogos juntos às 21h30): nada a jogar
       jogos: [
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Athletico Paranaense', visitante: 'São Paulo' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Bahia', visitante: 'Atlético Mineiro' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Bragantino', visitante: 'Fluminense' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Cruzeiro', visitante: 'Internacional' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Flamengo', visitante: 'Chapecoense' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Grêmio', visitante: 'Mirassol' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Palmeiras', visitante: 'Coritiba' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Remo', visitante: 'Corinthians' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Santos', visitante: 'Botafogo' },
-        { rodada: 38, data: '2026-12-02', hora: '21:30', mandante: 'Vasco', visitante: 'Vitória' },
       ],
     },
     'serie-b-2026': {
