@@ -239,7 +239,7 @@
     // nome de exibição = grafia do CSV (a última vence), indexada pelo nome normalizado do modelo
     var nomes = {};
     rows.forEach(function (r) { nomes[Model.normalizeTeam(r.mandante)] = r.mandante; nomes[Model.normalizeTeam(r.visitante)] = r.visitante; });
-    // critérios da CBF: pontos, vitórias, saldo de gols, gols pró (computeSeasonState não desempata por vitórias)
+    // critérios da CBF: pontos, vitórias, saldo de gols, gols pró (computeSeasonState já ordena assim; aqui só reordena por segurança)
     var tabela = st.teams.map(function (t) { var s = st.standings.get(t); return { t: t, s: s }; }).sort(function (a, b) {
       return b.s.pts - a.s.pts || b.s.w - a.s.w || b.s.gd - a.s.gd || b.s.gf - a.s.gf || a.t.localeCompare(b.t, 'pt');
     });

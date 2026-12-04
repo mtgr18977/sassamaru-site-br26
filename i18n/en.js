@@ -16,6 +16,8 @@
   "10 000 simulações": "10,000 simulations",
   "Campeão — probabilidade": "Champion — probability",
   "Rebaixamento — risco": "Relegation — risk",
+  "Classificação final": "Final standings",
+  "rodada {r} · temporada encerrada": "round {r} · season over",
   "Classificação final projetada": "Projected final table",
   "Libertadores (fase de grupos)": "Libertadores (group stage)",
   "Libertadores (preliminar)": "Libertadores (qualifying)",

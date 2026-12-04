@@ -16,6 +16,8 @@
   "10 000 simulações": "10,000 次模拟",
   "Campeão — probabilidade": "夺冠概率",
   "Rebaixamento — risco": "降级风险",
+  "Classificação final": "最终积分榜",
+  "rodada {r} · temporada encerrada": "第 {r} 轮 · 赛季已结束",
   "Classificação final projetada": "预测最终积分榜",
   "Libertadores (fase de grupos)": "解放者杯（小组赛）",
   "Libertadores (preliminar)": "解放者杯（资格赛）",
