@@ -75,6 +75,16 @@ const confianca = FAIXAS.map(([a, b]) => {
   const g = J.filter((j) => j.conf >= a && j.conf < b);
   return { de: a, ate: Math.min(b, 1), jogos: g.length, acertos: g.filter((j) => j.pick === j.real).length, prevista: r3(g.reduce((s, j) => s + j.conf, 0) / g.length) };
 });
+// empates: a chance dada pelo modelo é calibrada na média, mas varia pouco de jogo a jogo
+// (por isso o empate nunca é o resultado mais provável). AUC = P(jogo empatado tinha chance maior que jogo não empatado).
+const FAIXAS_EMP = [[0, 0.22], [0.22, 0.25], [0.25, 0.28], [0.28, 1.01]];
+const empBins = FAIXAS_EMP.map(([a, b]) => {
+  const g = J.filter((j) => j.pr[1] >= a && j.pr[1] < b);
+  return { de: a, ate: Math.min(b, 1), jogos: g.length, prevista: r3(g.reduce((s, j) => s + j.pr[1], 0) / g.length), real: r3(g.filter((j) => j.real === 1).length / g.length) };
+});
+const pos = J.filter((j) => j.real === 1).map((j) => j.pr[1]), neg = J.filter((j) => j.real !== 1).map((j) => j.pr[1]);
+let aucSoma = 0; pos.forEach((p) => neg.forEach((q) => { aucSoma += p > q ? 1 : p === q ? 0.5 : 0; }));
+const empates = { faixas: empBins, auc: r3(aucSoma / (pos.length * neg.length)), pMin: r3(Math.min(...J.map((j) => j.pr[1]))), pMax: r3(Math.max(...J.map((j) => j.pr[1]))) };
 const jogoOut = (j) => ({ rodada: j.rodada, mandante: nome(j.home), visitante: nome(j.away), gm: j.hg, gv: j.ag, pH: r3(j.pr[0]), pD: r3(j.pr[1]), pA: r3(j.pr[2]), preal: r3(j.preal) });
 const maioresErros = J.slice().sort((a, b) => a.preal - b.preal).slice(0, 6).map(jogoOut);
 const maioresAcertos = J.filter((j) => j.pick === j.real).sort((a, b) => b.conf - a.conf).slice(0, 5).map(jogoOut);
@@ -127,7 +137,7 @@ checkpoints.forEach((c) => {
 const dados = {
   competicao: 'serie-a', temporada: 2026, simulacoes: SIMULACOES, refitACada: REFIT,
   campeao: tabelaFinal[0], rebaixados: tabelaFinal.slice(-4), classificacaoFinal: tabelaFinal.map((t) => ({ t, nome: nome(t), pts: ptsFinais[t] })),
-  geral, porResultado, porFase, confianca, maioresErros, maioresAcertos, clubes, checkpoints,
+  geral, porResultado, porFase, confianca, empates, maioresErros, maioresAcertos, clubes, checkpoints,
 };
 if (process.argv.includes('--stdout')) { console.log(JSON.stringify({ geral, porResultado, porFase }, null, 1)); process.exit(0); }
 const corpo = JSON.stringify(dados, null, 1);

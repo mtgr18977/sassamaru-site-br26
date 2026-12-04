@@ -214,6 +214,41 @@
    "prevista": 0.7
   }
  ],
+ "empates": {
+  "faixas": [
+   {
+    "de": 0,
+    "ate": 0.22,
+    "jogos": 52,
+    "prevista": 0.196,
+    "real": 0.173
+   },
+   {
+    "de": 0.22,
+    "ate": 0.25,
+    "jogos": 89,
+    "prevista": 0.237,
+    "real": 0.292
+   },
+   {
+    "de": 0.25,
+    "ate": 0.28,
+    "jogos": 183,
+    "prevista": 0.266,
+    "real": 0.279
+   },
+   {
+    "de": 0.28,
+    "ate": 1,
+    "jogos": 56,
+    "prevista": 0.287,
+    "real": 0.25
+   }
+  ],
+  "auc": 0.516,
+  "pMin": 0.117,
+  "pMax": 0.311
+ },
  "maioresErros": [
   {
    "rodada": 38,

@@ -23,6 +23,11 @@ ok(soma(D.porResultado, (r) => r.apontados) === G.jogos, 'resultados apontados s
 ok(soma(D.porResultado, (r) => r.acertos) === G.acertos, 'acertos por resultado somam os acertos');
 ok(soma(D.porFase, (f) => f.jogos) === G.jogos && soma(D.porFase, (f) => f.acertos) === G.acertos, 'fases da temporada somam jogos e acertos');
 ok(soma(D.confianca, (c) => c.jogos) === G.jogos && soma(D.confianca, (c) => c.acertos) === G.acertos, 'faixas de confiança somam jogos e acertos');
+const E = D.empates, Rd = D.porResultado.find((r) => r.res === 'D');
+ok(soma(E.faixas, (f) => f.jogos) === G.jogos, 'faixas de empate somam todos os jogos');
+ok(Math.abs(soma(E.faixas, (f) => f.jogos * f.real) - Rd.jogos) < 1.5, 'empates reais por faixa somam os empates do ano');
+ok(Math.abs(soma(E.faixas, (f) => f.jogos * f.prevista) / G.jogos - Rd.probMedia) < 0.002, 'chance média de empate por faixa bate com a média geral');
+ok(E.pMax < 1 / 3 && E.auc > 0.4 && E.auc < 0.7, 'empate nunca é o mais provável e a AUC é de modelo quase sem poder de separar empates');
 ok(D.porFase[0].de === 1 && D.porFase[D.porFase.length - 1].ate === 38, 'as fases cobrem as rodadas 1 a 38');
 ok(G.logLoss < G.logLossBase, `o modelo (${G.logLoss}) bate a taxa-base (${G.logLossBase}) em log-loss na temporada`);
 ok(G.acertos / G.jogos > 0.45 && G.acertos / G.jogos < 0.6, 'acurácia plausível (45–60%)');

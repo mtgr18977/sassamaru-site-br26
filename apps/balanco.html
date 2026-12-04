@@ -144,6 +144,7 @@
       <div class="card"><h3>Acerto por fase da temporada</h3><div id="ch-fase"></div><p class="ref" id="ref-fase"></p></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Confiança do modelo × acerto</h3><div class="scroll" id="tb-conf"></div><p class="ref" id="ref-conf"></p></div>
+    <div class="card" style="margin-top:14px"><h3>Empates: chance prevista × o que houve</h3><div class="scroll" id="tb-emp"></div><p class="ref" id="ref-emp"></p></div>
   </section>
 
   <section>
@@ -230,7 +231,7 @@
     kpi(_t('Acerto do resultado (1X2)'), pct(100 * G.acertos / G.jogos), _t('{a} de {n} jogos', { a: _n(G.acertos), n: _n(G.jogos) })) +
     kpi(_t('Log-loss do modelo'), fx(G.logLoss, 3), _t('Taxa-base fixa 47/27/26: {x} (menor é melhor)', { x: fx(G.logLossBase, 3) })) +
     kpi(_t('Placar exato'), pct(100 * G.placarExato / G.jogos), _t('{a} de {n} jogos', { a: _n(G.placarExato), n: _n(G.jogos) })) +
-    kpi(_t('Empates apontados'), _t('{a} de {n}', { a: _n(R.D.apontados), n: _n(R.D.jogos) }), _t('O modelo nunca deu empate como resultado mais provável.')) +
+    kpi(_t('Empates: previsto × real'), pct(100 * R.D.probMedia) + ' × ' + pct(100 * R.D.freqReal), _t('Chance média de empate dada pelo modelo × parcela dos jogos que empataram.')) +
     kpi(_t('Gols por jogo'), fx(G.golsPrevistos, 2) + ' × ' + fx(G.golsReais, 2), _t('Previstos × reais: o modelo subestimou os gols.'));
 
   /* ───── jogo a jogo ───── */
@@ -243,7 +244,14 @@
     var r = R[k], p = 100 * r.acertos / r.jogos;
     return barra(rotRes[k], p, b(pct(p, 0)) + ' · ' + esc(_t('{a} de {n}', { a: _n(r.acertos), n: _n(r.jogos) })), k === 'D');
   }).join('');
-  $('ref-res').textContent = _t('Barra = parcela dos jogos de cada resultado que o modelo apontou como mais provável. Apontou o mandante em {h} jogos e o visitante em {v}.', { h: _n(R.H.apontados), v: _n(R.A.apontados) });
+  $('ref-res').textContent = _t('Barra = parcela dos jogos de cada resultado que o modelo apontou como mais provável. Apontou o mandante em {h} jogos e o visitante em {v}. A barra do empate é zero porque a chance de empate nunca passou de {m} em nenhum jogo, menos que a do favorito.', { h: _n(R.H.apontados), v: _n(R.A.apontados), m: pct(100 * D.empates.pMax, 0) });
+  $('tb-emp').innerHTML = tabela(_t('Chance de empate × empates reais'),
+    [{ t: _t('Chance de empate no jogo'), l: 1 }, { t: _t('Jogos') }, { t: _t('Previsto@@coluna') }, { t: _t('Empates reais') }],
+    D.empates.faixas.map(function (f) {
+      var faixa = f.de === 0 ? _t('menos de {a}', { a: pct(100 * f.ate, 0) }) : f.ate >= 1 ? _t('{a} ou mais', { a: pct(100 * f.de, 0) }) : _t('{a} a {b}', { a: pct(100 * f.de, 0), b: pct(100 * f.ate, 0) });
+      return '<tr>' + th(esc(faixa)) + td(_n(f.jogos)) + td(pct(100 * f.prevista, 0)) + td(b(pct(100 * f.real, 0))) + '</tr>';
+    }));
+  $('ref-emp').textContent = _t('Na média, o modelo deu {p} de chance de empate e {r} dos jogos empataram: a conta fecha. O que ele não faz é apontar qual jogo vai empatar: a chance variou só de {a} a {b}, e a chance prevista separa pouco os jogos que empataram dos que não empataram (AUC {x}; 0,5 seria acaso).', { p: pct(100 * R.D.probMedia), r: pct(100 * R.D.freqReal), a: pct(100 * D.empates.pMin, 0), b: pct(100 * D.empates.pMax, 0), x: fx(D.empates.auc, 2) });
   var piorFase = D.porFase.reduce(function (m, f) { return f.acertos / f.jogos < m.acertos / m.jogos ? f : m; });
   $('ch-fase').innerHTML = D.porFase.map(function (f) {
     var p = 100 * f.acertos / f.jogos;
@@ -357,7 +365,7 @@
     _t('Contra a taxa-base: log-loss de {a} contra {b} de quem chutasse sempre 47/27/26 (menor é melhor).', { a: b(fx(G.logLoss, 3)), b: fx(G.logLossBase, 3) }),
   ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
   $('ul-erros').innerHTML = [
-    _t('Empates: o modelo não apontou nenhum como resultado mais provável, e houve {n} no ano.', { n: b(_n(R.D.jogos)) }),
+    _t('Empates: houve {n} no ano e o modelo não apontou nenhum, pois a chance de empate nunca passou de {m}. Na média ele previu {p} e ocorreram {r}.', { n: b(_n(R.D.jogos)), m: pct(100 * D.empates.pMax, 0), p: pct(100 * R.D.probMedia), r: pct(100 * R.D.freqReal) }),
     _t('O título: {p} foi o favorito até a rodada {r}, com {x} de chance na rodada {r19} contra {y} do {f}; {f} só virou favorito na rodada {r2}.', { p: nome('palmeiras'), r: ultPalm, x: b(pct(c1.titulo.palmeiras, 0)), r19: c1.rodada, y: pct(c1.titulo.flamengo, 0), f: nome('flamengo'), r2: primFla }),
     _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato. Na rodada {r24} a chance de rebaixamento era de {q}.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0), r24: inter.rodada, q: pct(inter.queda[menor.t], 0) }),
     _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),
