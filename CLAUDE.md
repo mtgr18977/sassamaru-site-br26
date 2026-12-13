@@ -167,6 +167,8 @@ search rather than jointly.
 
 ### Data updates
 
+The 2025 block of the Série A CSV (IDs 8786–9165) has **reconstructed** round numbers (from `campeonato-brasileiro-full_ate_2025.csv` dates + calendar constraints, see `datasets/readme.md`) and is stored in round order like the other seasons — `detectSeasons` needs round 1 first, and the original newest-first order merged 2025 into 2026. `tests/competicoes.test.js` pins 24 seasons × 380 games.
+
 New match results go into the `window.__EMBEDDED_CSV__` block of **both**
 `simulacoes/bench-brasileirao2026.html` and `apps/index.html`, plus
 `datasets/campeonato-brasileiro-limpo.csv` (the file the Node backtest reads).
@@ -201,8 +203,8 @@ rounds, last 3 seasons, n=1140 for Série A, season complete through round 38 of
 
 | | log-loss | RPS | accuracy |
 |---|---|---|---|
-| Model | 1.027 | 0.212 | 48.8% |
-| Constant 47/27/26 baseline | 1.055 | 0.221 | 47.6% |
+| Model | 1.016 | 0.207 | 50.9% |
+| Constant 47/27/26 baseline | 1.048 | 0.219 | 48.8% |
 | Série B model (n=1,140) | 1.045 | 0.215 | 47.0% |
 | Série B constant 49/27/24 baseline | 1.054 | 0.218 | 47.8% |
 

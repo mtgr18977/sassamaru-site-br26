@@ -126,20 +126,20 @@
  ],
  "geral": {
   "jogos": 380,
-  "acertos": 190,
-  "logLoss": 1.019,
+  "acertos": 197,
+  "logLoss": 1.017,
   "logLossBase": 1.049,
-  "placarExato": 47,
-  "golsPrevistos": 2.516,
+  "placarExato": 45,
+  "golsPrevistos": 2.531,
   "golsReais": 2.661
  },
  "porResultado": [
   {
    "res": "H",
    "jogos": 185,
-   "acertos": 159,
-   "apontados": 298,
-   "probMedia": 0.47,
+   "acertos": 166,
+   "apontados": 305,
+   "probMedia": 0.476,
    "freqReal": 0.487
   },
   {
@@ -147,15 +147,15 @@
    "jogos": 100,
    "acertos": 0,
    "apontados": 0,
-   "probMedia": 0.253,
+   "probMedia": 0.25,
    "freqReal": 0.263
   },
   {
    "res": "A",
    "jogos": 95,
    "acertos": 31,
-   "apontados": 82,
-   "probMedia": 0.278,
+   "apontados": 75,
+   "probMedia": 0.274,
    "freqReal": 0.25
   }
  ],
@@ -164,114 +164,114 @@
    "de": 1,
    "ate": 10,
    "jogos": 100,
-   "acertos": 53,
-   "logLoss": 0.993
+   "acertos": 51,
+   "logLoss": 1.025
   },
   {
    "de": 11,
    "ate": 19,
    "jogos": 90,
-   "acertos": 45,
-   "logLoss": 1.012
+   "acertos": 49,
+   "logLoss": 1
   },
   {
    "de": 20,
    "ate": 28,
    "jogos": 90,
-   "acertos": 36,
-   "logLoss": 1.085
+   "acertos": 38,
+   "logLoss": 1.064
   },
   {
    "de": 29,
    "ate": 38,
    "jogos": 100,
-   "acertos": 56,
-   "logLoss": 0.992
+   "acertos": 59,
+   "logLoss": 0.982
   }
  ],
  "confianca": [
   {
    "de": 0,
    "ate": 0.45,
-   "jogos": 153,
-   "acertos": 61,
-   "prevista": 0.408
+   "jogos": 141,
+   "acertos": 66,
+   "prevista": 0.412
   },
   {
    "de": 0.45,
    "ate": 0.55,
-   "jogos": 119,
-   "acertos": 63,
-   "prevista": 0.491
+   "jogos": 133,
+   "acertos": 70,
+   "prevista": 0.488
   },
   {
    "de": 0.55,
    "ate": 0.65,
-   "jogos": 79,
-   "acertos": 48,
-   "prevista": 0.599
+   "jogos": 76,
+   "acertos": 41,
+   "prevista": 0.605
   },
   {
    "de": 0.65,
    "ate": 1,
-   "jogos": 29,
-   "acertos": 18,
-   "prevista": 0.7
+   "jogos": 30,
+   "acertos": 20,
+   "prevista": 0.712
   }
  ],
  "empates": {
   "jogos": 380,
   "empates": 100,
-  "prevista": 0.253,
-  "semCorrecao": 0.254,
-  "min": 0.117,
-  "max": 0.311,
+  "prevista": 0.25,
+  "semCorrecao": 0.253,
+  "min": 0.107,
+  "max": 0.302,
   "grupos": [
    {
-    "de": 0.117,
-    "ate": 0.229,
+    "de": 0.107,
+    "ate": 0.226,
     "jogos": 76,
-    "prevista": 0.205,
-    "empates": 15
+    "prevista": 0.2,
+    "empates": 17
    },
    {
-    "de": 0.229,
-    "ate": 0.253,
+    "de": 0.227,
+    "ate": 0.252,
     "jogos": 76,
-    "prevista": 0.242,
-    "empates": 22
-   },
-   {
-    "de": 0.253,
-    "ate": 0.265,
-    "jogos": 76,
-    "prevista": 0.259,
-    "empates": 21
-   },
-   {
-    "de": 0.265,
-    "ate": 0.277,
-    "jogos": 76,
-    "prevista": 0.271,
-    "empates": 22
-   },
-   {
-    "de": 0.277,
-    "ate": 0.311,
-    "jogos": 76,
-    "prevista": 0.285,
+    "prevista": 0.241,
     "empates": 20
+   },
+   {
+    "de": 0.252,
+    "ate": 0.263,
+    "jogos": 76,
+    "prevista": 0.258,
+    "empates": 25
+   },
+   {
+    "de": 0.263,
+    "ate": 0.274,
+    "jogos": 76,
+    "prevista": 0.268,
+    "empates": 19
+   },
+   {
+    "de": 0.274,
+    "ate": 0.302,
+    "jogos": 76,
+    "prevista": 0.281,
+    "empates": 19
    }
   ],
   "placares": [
    {
     "placar": "0-0",
-    "prevista": 0.082,
+    "prevista": 0.08,
     "reais": 22
    },
    {
     "placar": "1-1",
-    "prevista": 0.118,
+    "prevista": 0.117,
     "reais": 55
    },
    {
@@ -280,37 +280,37 @@
     "reais": 23
    }
   ],
-  "brier": 0.1943,
+  "brier": 0.1953,
   "brierTaxaReal": 0.1939,
-  "auc": 0.516,
+  "auc": 0.495,
   "rho": {
-   "min": -0.001,
-   "max": 0.016,
+   "min": 0.004,
+   "max": 0.022,
    "reajustes": 10
   }
  },
  "maioresErros": [
+  {
+   "rodada": 7,
+   "mandante": "Mirassol",
+   "visitante": "Coritiba",
+   "gm": 0,
+   "gv": 1,
+   "pH": 0.765,
+   "pD": 0.149,
+   "pA": 0.087,
+   "preal": 0.087
+  },
   {
    "rodada": 38,
    "mandante": "Flamengo",
    "visitante": "Chapecoense",
    "gm": 0,
    "gv": 0,
-   "pH": 0.828,
-   "pD": 0.117,
-   "pA": 0.055,
-   "preal": 0.117
-  },
-  {
-   "rodada": 26,
-   "mandante": "Corinthians",
-   "visitante": "Chapecoense",
-   "gm": 1,
-   "gv": 2,
-   "pH": 0.679,
-   "pD": 0.204,
-   "pA": 0.117,
-   "preal": 0.117
+   "pH": 0.844,
+   "pD": 0.107,
+   "pA": 0.048,
+   "preal": 0.107
   },
   {
    "rodada": 14,
@@ -318,32 +318,32 @@
    "visitante": "Remo",
    "gm": 1,
    "gv": 2,
-   "pH": 0.685,
-   "pD": 0.187,
-   "pA": 0.127,
-   "preal": 0.127
+   "pH": 0.695,
+   "pD": 0.181,
+   "pA": 0.123,
+   "preal": 0.123
   },
   {
-   "rodada": 12,
-   "mandante": "Internacional",
-   "visitante": "Mirassol",
+   "rodada": 26,
+   "mandante": "Corinthians",
+   "visitante": "Chapecoense",
    "gm": 1,
    "gv": 2,
-   "pH": 0.651,
-   "pD": 0.219,
-   "pA": 0.13,
-   "preal": 0.13
+   "pH": 0.667,
+   "pD": 0.209,
+   "pA": 0.125,
+   "preal": 0.125
   },
   {
-   "rodada": 5,
-   "mandante": "Corinthians",
+   "rodada": 2,
+   "mandante": "Cruzeiro",
    "visitante": "Coritiba",
-   "gm": 0,
+   "gm": 1,
    "gv": 2,
-   "pH": 0.663,
-   "pD": 0.206,
-   "pA": 0.131,
-   "preal": 0.131
+   "pH": 0.637,
+   "pD": 0.228,
+   "pA": 0.136,
+   "preal": 0.136
   },
   {
    "rodada": 37,
@@ -351,10 +351,10 @@
    "visitante": "Palmeiras",
    "gm": 3,
    "gv": 0,
-   "pH": 0.139,
+   "pH": 0.141,
    "pD": 0.21,
-   "pA": 0.651,
-   "preal": 0.139
+   "pA": 0.65,
+   "preal": 0.141
   }
  ],
  "maioresAcertos": [
@@ -364,10 +364,10 @@
    "visitante": "Chapecoense",
    "gm": 1,
    "gv": 0,
-   "pH": 0.799,
-   "pD": 0.137,
-   "pA": 0.064,
-   "preal": 0.799
+   "pH": 0.807,
+   "pD": 0.132,
+   "pA": 0.061,
+   "preal": 0.807
   },
   {
    "rodada": 34,
@@ -375,10 +375,21 @@
    "visitante": "Remo",
    "gm": 6,
    "gv": 1,
-   "pH": 0.784,
-   "pD": 0.145,
+   "pH": 0.785,
+   "pD": 0.144,
    "pA": 0.071,
-   "preal": 0.784
+   "preal": 0.785
+  },
+  {
+   "rodada": 7,
+   "mandante": "Flamengo",
+   "visitante": "Remo",
+   "gm": 3,
+   "gv": 0,
+   "pH": 0.766,
+   "pD": 0.138,
+   "pA": 0.096,
+   "preal": 0.766
   },
   {
    "rodada": 18,
@@ -386,10 +397,10 @@
    "visitante": "Coritiba",
    "gm": 3,
    "gv": 0,
-   "pH": 0.743,
-   "pD": 0.161,
-   "pA": 0.097,
-   "preal": 0.743
+   "pH": 0.764,
+   "pD": 0.151,
+   "pA": 0.085,
+   "preal": 0.764
   },
   {
    "rodada": 24,
@@ -397,36 +408,25 @@
    "visitante": "Vasco",
    "gm": 4,
    "gv": 1,
-   "pH": 0.74,
-   "pD": 0.169,
+   "pH": 0.749,
+   "pD": 0.16,
    "pA": 0.091,
-   "preal": 0.74
-  },
-  {
-   "rodada": 6,
-   "mandante": "Palmeiras",
-   "visitante": "Mirassol",
-   "gm": 1,
-   "gv": 0,
-   "pH": 0.739,
-   "pD": 0.157,
-   "pA": 0.104,
-   "preal": 0.739
+   "preal": 0.749
   }
  ],
  "clubes": [
   {
    "t": "cruzeiro",
    "nome": "Cruzeiro",
-   "esperados": 51.5,
+   "esperados": 54.9,
    "reais": 72,
-   "acertos": 18,
+   "acertos": 20,
    "jogos": 38
   },
   {
    "t": "flamengo",
    "nome": "Flamengo",
-   "esperados": 68.5,
+   "esperados": 70.6,
    "reais": 82,
    "acertos": 22,
    "jogos": 38
@@ -436,85 +436,77 @@
    "nome": "Vasco",
    "esperados": 43.4,
    "reais": 53,
-   "acertos": 16,
-   "jogos": 38
-  },
-  {
-   "t": "fluminense",
-   "nome": "Fluminense",
-   "esperados": 53.8,
-   "reais": 63,
-   "acertos": 19,
+   "acertos": 18,
    "jogos": 38
   },
   {
    "t": "bahia",
    "nome": "Bahia",
-   "esperados": 51,
+   "esperados": 50.9,
    "reais": 60,
-   "acertos": 18,
+   "acertos": 17,
+   "jogos": 38
+  },
+  {
+   "t": "fluminense",
+   "nome": "Fluminense",
+   "esperados": 54.3,
+   "reais": 63,
+   "acertos": 20,
    "jogos": 38
   },
   {
    "t": "coritiba",
    "nome": "Coritiba",
-   "esperados": 38.9,
+   "esperados": 38.4,
    "reais": 47,
-   "acertos": 17,
-   "jogos": 38
-  },
-  {
-   "t": "santos",
-   "nome": "Santos",
-   "esperados": 51.9,
-   "reais": 56,
-   "acertos": 14,
+   "acertos": 19,
    "jogos": 38
   },
   {
    "t": "athletico paranaense",
    "nome": "Athletico Paranaense",
-   "esperados": 54,
+   "esperados": 53,
    "reais": 58,
-   "acertos": 22,
+   "acertos": 21,
+   "jogos": 38
+  },
+  {
+   "t": "santos",
+   "nome": "Santos",
+   "esperados": 51.1,
+   "reais": 56,
+   "acertos": 14,
    "jogos": 38
   },
   {
    "t": "palmeiras",
    "nome": "Palmeiras",
-   "esperados": 72.3,
+   "esperados": 72,
    "reais": 75,
-   "acertos": 19,
-   "jogos": 38
-  },
-  {
-   "t": "mirassol",
-   "nome": "Mirassol",
-   "esperados": 42.1,
-   "reais": 44,
-   "acertos": 19,
-   "jogos": 38
-  },
-  {
-   "t": "vitoria",
-   "nome": "Vitória",
-   "esperados": 44.5,
-   "reais": 44,
-   "acertos": 22,
+   "acertos": 20,
    "jogos": 38
   },
   {
    "t": "bragantino",
    "nome": "Bragantino",
-   "esperados": 54.2,
+   "esperados": 50.7,
    "reais": 53,
-   "acertos": 24,
+   "acertos": 23,
+   "jogos": 38
+  },
+  {
+   "t": "vitoria",
+   "nome": "Vitória",
+   "esperados": 42,
+   "reais": 44,
+   "acertos": 22,
    "jogos": 38
   },
   {
    "t": "atletico mineiro",
    "nome": "Atlético Mineiro",
-   "esperados": 58.4,
+   "esperados": 56.4,
    "reais": 52,
    "acertos": 21,
    "jogos": 38
@@ -522,57 +514,65 @@
   {
    "t": "sao paulo",
    "nome": "São Paulo",
-   "esperados": 56.5,
+   "esperados": 54,
    "reais": 49,
-   "acertos": 20,
-   "jogos": 38
-  },
-  {
-   "t": "remo",
-   "nome": "Remo",
-   "esperados": 40.2,
-   "reais": 32,
-   "acertos": 20,
+   "acertos": 21,
    "jogos": 38
   },
   {
    "t": "corinthians",
    "nome": "Corinthians",
-   "esperados": 57.2,
+   "esperados": 54.2,
    "reais": 47,
-   "acertos": 14,
+   "acertos": 16,
    "jogos": 38
   },
   {
-   "t": "chapecoense",
-   "nome": "Chapecoense",
-   "esperados": 35.2,
-   "reais": 25,
-   "acertos": 21,
+   "t": "remo",
+   "nome": "Remo",
+   "esperados": 40.3,
+   "reais": 32,
+   "acertos": 19,
    "jogos": 38
   },
   {
    "t": "gremio",
    "nome": "Grêmio",
-   "esperados": 55.5,
+   "esperados": 53.5,
    "reais": 44,
-   "acertos": 20,
+   "acertos": 23,
    "jogos": 38
   },
   {
-   "t": "botafogo",
-   "nome": "Botafogo",
-   "esperados": 55.9,
-   "reais": 43,
-   "acertos": 19,
+   "t": "chapecoense",
+   "nome": "Chapecoense",
+   "esperados": 34.8,
+   "reais": 25,
+   "acertos": 21,
    "jogos": 38
   },
   {
    "t": "internacional",
    "nome": "Internacional",
-   "esperados": 59,
+   "esperados": 54.1,
    "reais": 41,
-   "acertos": 15,
+   "acertos": 18,
+   "jogos": 38
+  },
+  {
+   "t": "botafogo",
+   "nome": "Botafogo",
+   "esperados": 56.3,
+   "reais": 43,
+   "acertos": 18,
+   "jogos": 38
+  },
+  {
+   "t": "mirassol",
+   "nome": "Mirassol",
+   "esperados": 60.3,
+   "reais": 44,
+   "acertos": 21,
    "jogos": 38
   }
  ],
@@ -581,22 +581,22 @@
    "rodada": 5,
    "jogosRestantes": 330,
    "titulo": {
-    "flamengo": 27,
-    "palmeiras": 52.2,
-    "cruzeiro": 0
+    "flamengo": 38.3,
+    "palmeiras": 44.1,
+    "cruzeiro": 0.1
    },
    "queda": {
-    "coritiba": 54.5,
-    "vitoria": 30.3,
-    "gremio": 1.8,
-    "mirassol": 32.8,
+    "coritiba": 59.9,
+    "vitoria": 44.9,
+    "gremio": 4.2,
+    "mirassol": 0.2,
     "botafogo": 5.6,
-    "internacional": 3.5,
-    "remo": 87.3,
-    "chapecoense": 72.3
+    "internacional": 12.9,
+    "remo": 89.5,
+    "chapecoense": 76.3
    },
    "favorito": "palmeiras",
-   "erroPontos": 8.1,
+   "erroPontos": 8,
    "acertosG6": 4,
    "acertosZ4": 2
   },
@@ -604,22 +604,22 @@
    "rodada": 10,
    "jogosRestantes": 280,
    "titulo": {
-    "flamengo": 16.2,
-    "palmeiras": 77,
+    "flamengo": 22.4,
+    "palmeiras": 73.8,
     "cruzeiro": 0
    },
    "queda": {
-    "coritiba": 33.4,
-    "vitoria": 21.3,
-    "gremio": 2.6,
-    "mirassol": 89,
-    "botafogo": 1.2,
-    "internacional": 0.8,
-    "remo": 80.5,
-    "chapecoense": 84.9
+    "coritiba": 46.3,
+    "vitoria": 36.8,
+    "gremio": 8.3,
+    "mirassol": 10.6,
+    "botafogo": 1.6,
+    "internacional": 4.8,
+    "remo": 84.8,
+    "chapecoense": 93.4
    },
    "favorito": "palmeiras",
-   "erroPontos": 8.3,
+   "erroPontos": 7.1,
    "acertosG6": 4,
    "acertosZ4": 2
   },
@@ -627,65 +627,19 @@
    "rodada": 15,
    "jogosRestantes": 230,
    "titulo": {
-    "flamengo": 39.6,
-    "palmeiras": 59.6,
+    "flamengo": 47,
+    "palmeiras": 52.4,
     "cruzeiro": 0
    },
    "queda": {
-    "coritiba": 43.5,
-    "vitoria": 15.4,
-    "gremio": 6.9,
-    "mirassol": 83.3,
-    "botafogo": 4.4,
-    "internacional": 2.4,
-    "remo": 86.3,
-    "chapecoense": 98.7
-   },
-   "favorito": "palmeiras",
-   "erroPontos": 6.4,
-   "acertosG6": 5,
-   "acertosZ4": 2
-  },
-  {
-   "rodada": 19,
-   "jogosRestantes": 190,
-   "titulo": {
-    "flamengo": 23.9,
-    "palmeiras": 75.8,
-    "cruzeiro": 0
-   },
-   "queda": {
-    "coritiba": 22.1,
-    "vitoria": 10.8,
-    "gremio": 12.2,
-    "mirassol": 70.9,
-    "botafogo": 1.5,
-    "internacional": 7.7,
-    "remo": 82,
-    "chapecoense": 99.9
-   },
-   "favorito": "palmeiras",
-   "erroPontos": 6.4,
-   "acertosG6": 4,
-   "acertosZ4": 2
-  },
-  {
-   "rodada": 24,
-   "jogosRestantes": 140,
-   "titulo": {
-    "flamengo": 29.8,
-    "palmeiras": 68.4,
-    "cruzeiro": 0
-   },
-   "queda": {
-    "coritiba": 5.8,
-    "vitoria": 17.9,
-    "gremio": 16.7,
-    "mirassol": 78.9,
-    "botafogo": 0.6,
-    "internacional": 13.4,
-    "remo": 75.8,
-    "chapecoense": 100
+    "coritiba": 53.9,
+    "vitoria": 26.6,
+    "gremio": 14.7,
+    "mirassol": 18.5,
+    "botafogo": 4.7,
+    "internacional": 9.3,
+    "remo": 88.3,
+    "chapecoense": 99.2
    },
    "favorito": "palmeiras",
    "erroPontos": 5.7,
@@ -693,48 +647,94 @@
    "acertosZ4": 2
   },
   {
+   "rodada": 19,
+   "jogosRestantes": 190,
+   "titulo": {
+    "flamengo": 28.1,
+    "palmeiras": 71.7,
+    "cruzeiro": 0
+   },
+   "queda": {
+    "coritiba": 28.8,
+    "vitoria": 18.2,
+    "gremio": 19.6,
+    "mirassol": 16.5,
+    "botafogo": 2,
+    "internacional": 18.9,
+    "remo": 84.6,
+    "chapecoense": 99.9
+   },
+   "favorito": "palmeiras",
+   "erroPontos": 5.8,
+   "acertosG6": 4,
+   "acertosZ4": 2
+  },
+  {
+   "rodada": 24,
+   "jogosRestantes": 140,
+   "titulo": {
+    "flamengo": 36.7,
+    "palmeiras": 62.1,
+    "cruzeiro": 0.1
+   },
+   "queda": {
+    "coritiba": 8.5,
+    "vitoria": 27.8,
+    "gremio": 25.1,
+    "mirassol": 30.7,
+    "botafogo": 0.9,
+    "internacional": 26.9,
+    "remo": 77.2,
+    "chapecoense": 100
+   },
+   "favorito": "palmeiras",
+   "erroPontos": 4.9,
+   "acertosG6": 5,
+   "acertosZ4": 2
+  },
+  {
    "rodada": 28,
    "jogosRestantes": 100,
    "titulo": {
-    "flamengo": 64.7,
-    "palmeiras": 35.2,
+    "flamengo": 68.4,
+    "palmeiras": 31.5,
     "cruzeiro": 0
    },
    "queda": {
     "coritiba": 9,
-    "vitoria": 25,
-    "gremio": 38.9,
-    "mirassol": 50.3,
-    "botafogo": 2.6,
-    "internacional": 37.3,
-    "remo": 98.4,
+    "vitoria": 28.1,
+    "gremio": 47.4,
+    "mirassol": 17.5,
+    "botafogo": 1.8,
+    "internacional": 53.5,
+    "remo": 98.8,
     "chapecoense": 100
    },
    "favorito": "flamengo",
-   "erroPontos": 3.1,
-   "acertosG6": 5,
-   "acertosZ4": 2
+   "erroPontos": 3,
+   "acertosG6": 6,
+   "acertosZ4": 3
   },
   {
    "rodada": 32,
    "jogosRestantes": 60,
    "titulo": {
-    "flamengo": 55.6,
-    "palmeiras": 44.4,
+    "flamengo": 60.3,
+    "palmeiras": 39.7,
     "cruzeiro": 0
    },
    "queda": {
-    "coritiba": 22.2,
-    "vitoria": 15.2,
-    "gremio": 52.6,
-    "mirassol": 33.1,
-    "botafogo": 4.5,
-    "internacional": 20.2,
+    "coritiba": 21,
+    "vitoria": 15.3,
+    "gremio": 59.6,
+    "mirassol": 14.7,
+    "botafogo": 3.9,
+    "internacional": 25.4,
     "remo": 99.9,
     "chapecoense": 100
    },
    "favorito": "flamengo",
-   "erroPontos": 3.4,
+   "erroPontos": 3.3,
    "acertosG6": 5,
    "acertosZ4": 2
   },
@@ -742,17 +742,17 @@
    "rodada": 34,
    "jogosRestantes": 40,
    "titulo": {
-    "flamengo": 81,
-    "palmeiras": 19,
+    "flamengo": 83.3,
+    "palmeiras": 16.7,
     "cruzeiro": 0
    },
    "queda": {
-    "coritiba": 10.1,
+    "coritiba": 9.9,
     "vitoria": 49.3,
-    "gremio": 46.1,
-    "mirassol": 26.1,
-    "botafogo": 2.1,
-    "internacional": 24.1,
+    "gremio": 54.1,
+    "mirassol": 12.7,
+    "botafogo": 2,
+    "internacional": 28.1,
     "remo": 100,
     "chapecoense": 100
    },
@@ -772,15 +772,15 @@
    "queda": {
     "coritiba": 0,
     "vitoria": 0,
-    "gremio": 29.1,
-    "mirassol": 56.8,
-    "botafogo": 8.2,
-    "internacional": 89.1,
+    "gremio": 38.5,
+    "mirassol": 43,
+    "botafogo": 7.9,
+    "internacional": 91.4,
     "remo": 100,
     "chapecoense": 100
    },
    "favorito": "flamengo",
-   "erroPontos": 2.2,
+   "erroPontos": 2.1,
    "acertosG6": 6,
    "acertosZ4": 3
   },
@@ -795,10 +795,10 @@
    "queda": {
     "coritiba": 0,
     "vitoria": 0,
-    "gremio": 55.9,
-    "mirassol": 18.8,
-    "botafogo": 49.3,
-    "internacional": 76,
+    "gremio": 63.1,
+    "mirassol": 14.4,
+    "botafogo": 41.8,
+    "internacional": 80.7,
     "remo": 100,
     "chapecoense": 100
    },

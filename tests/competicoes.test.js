@@ -330,5 +330,42 @@ section('scripts/dados_serie.py');
   }
 }
 
+// ── dataset da Série A ───────────────────────────────────────────────────────
+// A temporada 2025 estava sem número de rodada e o modelo a descartava; as rodadas foram reconstruídas e o
+// bloco guardado em ordem de rodada. Este teste impede a volta desse buraco (e das cópias embutidas divergirem).
+section('Dataset da Série A (24 temporadas, 2025 com rodadas reconstruídas)');
+{
+  const linhas = fs.readFileSync(path.join(ROOT, 'datasets', 'campeonato-brasileiro-limpo.csv'), 'utf8').split('\n').filter((l) => l.trim());
+  const cab = linhas[0].split(',');
+  const brutas = linhas.slice(1).map((l) => { const c = l.split(','); const o = {}; cab.forEach((h, j) => { o[h] = c[j]; }); return o; });
+  const { parsed, seasons, removedCount } = M.parseRows(brutas);
+  ok(removedCount === 0 && parsed.length === brutas.length, 'parseRows não descarta nenhuma linha do CSV (' + parsed.length + ' jogos)');
+  // 2003–04: 24 clubes (552 jogos); 2005: 22 clubes (462); 2016: 379 (Atlético-MG × Chapecoense não foi jogado); o resto, 380
+  const esperado = [552, 552, 462].concat(Array(10).fill(380), [379], Array(10).fill(380));
+  ok(seasons.length === 24 && JSON.stringify(seasons.map((t) => t.gameCount)) === JSON.stringify(esperado), '24 temporadas (2003–2026) com os tamanhos esperados; 2025 e 2026 têm 380 jogos');
+  let coerente = true;
+  for (let t = 3; t < seasons.length; t++) {
+    if (t === 13) continue; // 2016: um jogo a menos
+    const jogos = parsed.filter((g) => g.season === t);
+    const porClube = new Map();
+    for (const g of jogos) for (const c of [g.home, g.away]) { if (!porClube.has(c)) porClube.set(c, []); porClube.get(c).push(g.round); }
+    const certo = porClube.size === 20 && [...porClube.values()].every((rs) => rs.length === 38 && [...rs].sort((a, b) => a - b).every((r, i) => r === i + 1));
+    if (!certo) { coerente = false; console.error('    temporada', t, 'incoerente'); }
+  }
+  ok(coerente, 'de 2006 em diante (menos 2016) cada clube joga 38 jogos, um por rodada (1–38)');
+  const ultimas = seasons.slice(-2).map((t) => parsed[t.startIdx]._rod);
+  ok(ultimas.every((r) => r === 1), '2025 e 2026 começam pela rodada 1 (bloco em ordem de rodada)');
+
+  // as cópias embutidas nas páginas têm de trazer o mesmo bloco de 2025
+  const bloco = linhas.filter((l) => { const id = Number(l.split(',')[0]); return id >= 8786 && id <= 9165; });
+  ok(bloco.length === 380, 'o CSV tem as 380 linhas de 2025 (IDs 8786–9165)');
+  for (const arq of ['apps/index.html', 'simulacoes/bench-brasileirao2026.html']) {
+    const html = fs.readFileSync(path.join(ROOT, arq), 'utf8');
+    const emb = new Set(html.split('\n').map((l) => l.replace(/^.*`(?=\d)/, '').replace(/\r$/, '')));
+    const faltam = bloco.filter((l) => !emb.has(l.replace(/\r$/, ''))).length;
+    ok(faltam === 0, arq + ': a cópia embutida tem as 380 linhas de 2025 idênticas às do CSV');
+  }
+}
+
 console.log(`\n${'─'.repeat(50)}\ncompeticoes: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
