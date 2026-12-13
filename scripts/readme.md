@@ -11,4 +11,4 @@ Ferramentas em Python 3 (rodar da raiz do repositório). Não fazem parte do sit
 
 `tests/competicoes.test.js` exercita o `dados_serie.py`.
 
-**Node:** `gerar_balanco.js` (`node scripts/gerar_balanco.js`) refaz as previsões walk-forward da última temporada da Série A, jogo a jogo, e as projeções de título/rebaixamento em 10 pontos do ano (5 000 simulações, semente fixa) e grava `datasets/balanco-2026.js`, lido por `apps/balanco.html`. Roda em ~3 s; rode-o uma vez quando a temporada acaba (e `npm run test:balanco`).
+**Node:** `gerar_balanco.js` (`node scripts/gerar_balanco.js`) refaz as previsões walk-forward da última temporada da Série A (ou da B com `--comp serie-b`), jogo a jogo, e as projeções de título/rebaixamento em 10 pontos do ano (5 000 simulações, semente fixa) e grava `datasets/balanco-2026.js` (B: `balanco-serie-b-2026.js`), lido por `apps/balanco.html`. Roda em ~3 s; rode-o uma vez quando a temporada acaba (e `npm run test:balanco`).

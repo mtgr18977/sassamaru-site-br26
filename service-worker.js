@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 'use strict';
 
-const CACHE_VERSION = 'v29';
+const CACHE_VERSION = 'v30';
 const CACHE_NAME = `br26-${CACHE_VERSION}`;
 
 // Assets to pre-cache on install
@@ -23,6 +23,7 @@ const PRECACHE_ASSETS = [
   './modelos/clubes.js',
   './datasets/calendario.js',
   './datasets/balanco-2026.js',
+  './datasets/balanco-serie-b-2026.js',
   './datasets/campeonato-brasileiro-serie-b.csv',
   './datasets/campeonato-brasileiro-limpo.csv',
   './modelos/selecoes-model.js',

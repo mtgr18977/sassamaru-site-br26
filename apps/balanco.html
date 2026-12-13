@@ -23,6 +23,7 @@
   <script src="../shell/shell.js"></script>
   <script src="../modelos/clubes.js"></script>
   <script src="../datasets/balanco-2026.js"></script>
+  <script src="../datasets/balanco-serie-b-2026.js"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -185,18 +186,25 @@
     <div class="card scroll" id="tb-clubes"></div>
   </section>
 
+  <section id="sec-origem" hidden>
+    <h2 id="h-origem">Quem chegou de fora</h2>
+    <p class="lead" id="lead-origem"></p>
+    <div class="card scroll" id="tb-origem"></div>
+    <p class="ref" id="ref-origem"></p>
+  </section>
+
   <section>
     <h2 id="h-tempo">Título e rebaixamento ao longo do ano</h2>
     <p class="lead" id="lead-tempo"></p>
     <div class="grid2">
       <div class="card">
-        <h3>Chance de título</h3>
+        <h3 id="h-topo">Chance de título</h3>
         <ul class="legend" id="lg-titulo"></ul>
         <div class="linechart" id="ch-titulo"></div>
         <details><summary>Ver os números</summary><div class="scroll" id="tb-titulo"></div></details>
       </div>
       <div class="card">
-        <h3>Chance de rebaixamento</h3>
+        <h3 id="h-queda">Chance de rebaixamento</h3>
         <ul class="legend" id="lg-queda"></ul>
         <div class="linechart" id="ch-queda"></div>
         <details><summary>Ver os números</summary><div class="scroll" id="tb-queda"></div></details>
@@ -218,7 +226,8 @@
 <script>
 (function () {
   'use strict';
-  var D = window.BALANCO, Clubes = window.Clubes;
+  var COMP = new URLSearchParams(location.search).get('comp') === 'serie-b' ? 'serie-b' : 'serie-a', EB = COMP === 'serie-b';
+  var D = window.BALANCOS[COMP], Clubes = window.Clubes;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fx = function (x, d) { return _n(x, { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -247,15 +256,25 @@
 
   /* ───── cabeçalho e números-chave ───── */
   $('sub').textContent = _t('O que o modelo previu, jogo a jogo, e o que aconteceu nas 38 rodadas. Cada previsão usa só o que já tinha acontecido até a rodada (sem enxergar o futuro).');
-  $('lead-num').textContent = _t('{campeao} foi campeão com {pts} pontos; {r1}, {r2}, {r3} e {r4} foram rebaixados.', {
-    campeao: nome(D.campeao), pts: D.classificacaoFinal[0].pts, r1: nome(D.rebaixados[0]), r2: nome(D.rebaixados[1]), r3: nome(D.rebaixados[2]), r4: nome(D.rebaixados[3]) });
+  var taxaBase = D.taxaBase.map(function (x) { return Math.round(100 * x); }).join('/');
+  if (EB) {
+    document.title = _t('Balanço da temporada — Série B — Sassamaru 2026');
+    document.querySelector('h1').textContent = _t('Balanço da temporada 26 — Campeonato Brasileiro Série B');
+    document.querySelector('meta[name="description"]').setAttribute('content', _t('Balanço da temporada 2026 da Série B: quanto o modelo acertou e errou, jogo a jogo, por clube e nas projeções de acesso e rebaixamento.'));
+    $('lead-num').textContent = _t('{campeao} foi campeão com {pts} pontos e subiu direto com {b}; {c} e {d} subiram pelo playoff; {r1}, {r2}, {r3} e {r4} foram rebaixados.', {
+      campeao: nome(D.campeao), pts: D.classificacaoFinal[0].pts, b: nome(D.acesso[1]), c: nome(D.promovidosPlayoff[0]), d: nome(D.promovidosPlayoff[1]),
+      r1: nome(D.rebaixados[0]), r2: nome(D.rebaixados[1]), r3: nome(D.rebaixados[2]), r4: nome(D.rebaixados[3]) });
+  } else {
+    $('lead-num').textContent = _t('{campeao} foi campeão com {pts} pontos; {r1}, {r2}, {r3} e {r4} foram rebaixados.', {
+      campeao: nome(D.campeao), pts: D.classificacaoFinal[0].pts, r1: nome(D.rebaixados[0]), r2: nome(D.rebaixados[1]), r3: nome(D.rebaixados[2]), r4: nome(D.rebaixados[3]) });
+  }
   var kpi = function (rot, val, sub) { return '<div class="card kpi"><span>' + esc(rot) + '</span><b>' + esc(val) + '</b><small>' + esc(sub) + '</small></div>'; };
   $('kpis').innerHTML =
     kpi(_t('Acerto do resultado (1X2)'), pct(100 * G.acertos / G.jogos), _t('{a} de {n} jogos', { a: _n(G.acertos), n: _n(G.jogos) })) +
-    kpi(_t('Log-loss do modelo'), fx(G.logLoss, 3), _t('Taxa-base fixa 47/27/26: {x} (menor é melhor)', { x: fx(G.logLossBase, 3) })) +
+    kpi(_t('Log-loss do modelo'), fx(G.logLoss, 3), _t('Taxa-base fixa {t}: {x} (menor é melhor)', { t: taxaBase, x: fx(G.logLossBase, 3) })) +
     kpi(_t('Placar exato'), pct(100 * G.placarExato / G.jogos), _t('{a} de {n} jogos', { a: _n(G.placarExato), n: _n(G.jogos) })) +
     kpi(_t('Empates: previsto × real'), pct(100 * R.D.probMedia) + ' × ' + pct(100 * R.D.freqReal), _t('Chance média de empate dada pelo modelo × parcela dos jogos que empataram.')) +
-    kpi(_t('Gols por jogo'), fx(G.golsPrevistos, 2) + ' × ' + fx(G.golsReais, 2), _t('Previstos × reais: o modelo subestimou os gols.'));
+    kpi(_t('Gols por jogo'), fx(G.golsPrevistos, 2) + ' × ' + fx(G.golsReais, 2), (G.golsReais - G.golsPrevistos > 0.08 ? _t('Previstos × reais: o modelo subestimou os gols.') : _t('Previstos × reais: a média ficou perto.')));
 
   /* ───── jogo a jogo ───── */
   $('lead-jogo').textContent = _t('O resultado mais provável segundo o modelo contra o que aconteceu em campo.');
@@ -282,7 +301,9 @@
       return '<tr>' + th(esc(faixa)) + td(_n(c.jogos)) + td(pct(100 * c.prevista, 0)) + td(_n(c.acertos)) + td(b(pct(100 * c.acertos / c.jogos, 0))) + '</tr>';
     }));
   var topo = D.confianca[D.confianca.length - 1];
-  $('ref-conf').textContent = _t('Um modelo bem calibrado acerta, em cada faixa, perto do que previu. Nas três primeiras faixas foi assim; na mais confiante, o modelo previu {p} e acertou {a}.', { p: pct(100 * topo.prevista, 0), a: pct(100 * topo.acertos / topo.jogos, 0) });
+  var gap = D.confianca.filter(function (c) { return c.jogos >= 20; }).reduce(function (m, c) { return !m || Math.abs(c.prevista - c.acertos / c.jogos) > Math.abs(m.prevista - m.acertos / m.jogos) ? c : m; }, null);
+  var rotFaixa = function (c) { return c.de === 0 ? _t('menos de {a}', { a: pct(100 * c.ate, 0) }) : c.ate >= 1 ? _t('{a} ou mais', { a: pct(100 * c.de, 0) }) : _t('{a} a {b}', { a: pct(100 * c.de, 0), b: pct(100 * c.ate, 0) }); };
+  $('ref-conf').textContent = _t('Um modelo bem calibrado acerta, em cada faixa, perto do que previu. A maior diferença ficou na faixa de {f} ({n} jogos): o modelo previu {p} e acertou {a}.', { f: rotFaixa(gap), n: _n(gap.jogos), p: pct(100 * gap.prevista, 0), a: pct(100 * gap.acertos / gap.jogos, 0) });
 
   /* ───── empates: chance prevista × frequência real ───── */
   var E = D.empates, EG = E.grupos, taxaEmp = 100 * E.empates / E.jogos;
@@ -317,8 +338,12 @@
     [{ t: _t('Chance prevista@@faixa'), l: 1 }, { t: _t('Jogos') }, { t: _t('Previsto@@coluna') }, { t: _t('Empates@@grupo') }, { t: _t('Frequência real') }],
     EG.map(function (g) { return '<tr>' + th(esc(faixaEmp(g))) + td(_n(g.jogos)) + td(pct(100 * g.prevista)) + td(_n(g.empates)) + td(b(pct(realEmp(g)))) + '</tr>'; }));
   var restoEmp = EG.slice(1).map(realEmp);
-  $('ref-emp').textContent = _t('Na média, bateu: previu {p} e houve {r} de empates. O modelo reconhece os jogos com pouca chance de empate (primeiro grupo), mas nos outros quatro a frequência real ficou entre {a} e {b}, por mais que a previsão subisse. A maior chance de empate que ele deu na temporada foi {max}.', {
-    p: pct(100 * E.prevista), r: pct(taxaEmp), a: pct(Math.min.apply(null, restoEmp)), b: pct(Math.max.apply(null, restoEmp)), max: pct(100 * E.max) });
+  var primeiroBaixo = realEmp(EG[0]) < Math.min.apply(null, restoEmp), ultimoG = EG[EG.length - 1];
+  $('ref-emp').textContent = primeiroBaixo
+    ? _t('Na média, bateu: previu {p} e houve {r} de empates. O modelo reconhece os jogos com pouca chance de empate (primeiro grupo), mas nos outros quatro a frequência real ficou entre {a} e {b}, por mais que a previsão subisse. A maior chance de empate que ele deu na temporada foi {max}.', {
+        p: pct(100 * E.prevista), r: pct(taxaEmp), a: pct(Math.min.apply(null, restoEmp)), b: pct(Math.max.apply(null, restoEmp)), max: pct(100 * E.max) })
+    : _t('Na média, bateu: previu {p} e houve {r} de empates. Mas a previsão não ordenou os jogos: o grupo com menos chance de empate ({g0}) teve {x0} de empates e o com mais chance ({g1}), {x1}. A maior chance de empate que ele deu na temporada foi {max}.', {
+        p: pct(100 * E.prevista), r: pct(taxaEmp), g0: pct(100 * EG[0].prevista), x0: pct(realEmp(EG[0])), g1: pct(100 * ultimoG.prevista), x1: pct(realEmp(ultimoG)), max: pct(100 * E.max) });
 
   var rotPlacar = { '0-0': '0×0', '1-1': '1×1', '2-2+': _t('2×2 ou mais') };
   var linhaPlacar = function (rot, prev, reais) {
@@ -396,54 +421,109 @@
   var serie = function (t, cor, campo, tracejado) {
     return { nome: nome(t), cor: cor, tracejado: tracejado, pts: D.checkpoints.map(function (c) { return [c.rodada, c[campo][t]]; }) };
   };
-  var S_TIT = [serie('flamengo', COR.azul, 'titulo'), serie('palmeiras', COR.laranja, 'titulo')];
-  var S_QUE = [serie('remo', COR.azul, 'queda'), serie('chapecoense', COR.laranja, 'queda'), serie('botafogo', COR.agua, 'queda'), serie('internacional', COR.amarelo, 'queda'), serie('mirassol', COR.cinza, 'queda', true)];
+  var CORES = [COR.azul, COR.laranja, COR.agua, COR.amarelo, COR.cinza], S_TIT, S_QUE;
+  if (EB) {
+    S_TIT = D.topo.clubes.map(function (t, i) { return serie(t, CORES[i], 'titulo'); });
+    S_QUE = D.queda.clubes.slice(-5).map(function (t, i) { return serie(t, CORES[i], 'queda', D.rebaixados.indexOf(t) < 0); });
+  } else {
+    S_TIT = [serie('flamengo', COR.azul, 'titulo'), serie('palmeiras', COR.laranja, 'titulo')];
+    S_QUE = [serie('remo', COR.azul, 'queda'), serie('chapecoense', COR.laranja, 'queda'), serie('botafogo', COR.agua, 'queda'), serie('internacional', COR.amarelo, 'queda'), serie('mirassol', COR.cinza, 'queda', true)];
+  }
   var ultPalm = 0; D.checkpoints.forEach(function (c) { if (c.favorito === 'palmeiras') ultPalm = c.rodada; });
   var primFla = 0; D.checkpoints.some(function (c) { if (c.favorito === 'flamengo' && c.rodada > ultPalm) { primFla = c.rodada; return true; } return false; });
   $('lead-tempo').textContent = _t('Em cada ponto do ano, o modelo simulou o resto da temporada ({n} simulações) só com os dados até aquela rodada.', { n: _n(D.simulacoes) });
+  if (EB) {
+    $('h-tempo').textContent = _t('Acesso e rebaixamento ao longo do ano');
+    $('h-topo').textContent = _t('Chance de acesso direto (1º ou 2º)');
+  }
   legenda($('lg-titulo'), S_TIT); legenda($('lg-queda'), S_QUE);
   var redesenha = function () {
     desenhaEmpates($('ch-emp'));
-    desenha($('ch-titulo'), S_TIT, _t('Chance de título de {a} e {b} ao longo da temporada', { a: nome('flamengo'), b: nome('palmeiras') }));
-    desenha($('ch-queda'), S_QUE, _t('Chance de rebaixamento de {a}, {b}, {c}, {d} e {e} ao longo da temporada', { a: nome('remo'), b: nome('chapecoense'), c: nome('botafogo'), d: nome('internacional'), e: nome('mirassol') }));
+    desenha($('ch-titulo'), S_TIT, EB ? _t('Chance de acesso direto de {a}, {b}, {c} e {d} ao longo da temporada', { a: S_TIT[0].nome, b: S_TIT[1].nome, c: S_TIT[2].nome, d: S_TIT[3].nome })
+      : _t('Chance de título de {a} e {b} ao longo da temporada', { a: nome('flamengo'), b: nome('palmeiras') }));
+    desenha($('ch-queda'), S_QUE, _t('Chance de rebaixamento de {a}, {b}, {c}, {d} e {e} ao longo da temporada', { a: S_QUE[0].nome, b: S_QUE[1].nome, c: S_QUE[2].nome, d: S_QUE[3].nome, e: S_QUE[4].nome }));
   };
   redesenha();
   var larg = $('ch-titulo').clientWidth, timer = null;
   window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { if ($('ch-titulo').clientWidth !== larg) { larg = $('ch-titulo').clientWidth; redesenha(); } }, 120); });
 
-  $('tb-titulo').innerHTML = tabela(_t('Chance de título por rodada'),
-    [{ t: _t('Rodada'), l: 1 }, { t: nome('flamengo') }, { t: nome('palmeiras') }, { t: _t('Erro médio dos pontos finais') }, { t: _t('G6 certos') }, { t: _t('Z4 certos') }],
+  var linhaCtl = function (c, topo) {
+    return td(_t('{x} pts', { x: fx(c.erroPontos, 1) })) + td(_t('{a} de 6', { a: c.acertosG6 })) + td(_t('{a} de 4', { a: c.acertosZ4 }));
+  };
+  var colsCtl = [{ t: _t('Erro médio dos pontos finais') }, { t: _t('G6 certos') }, { t: _t('Z4 certos') }];
+  var topoCols = EB ? D.topo.clubes : ['flamengo', 'palmeiras'];
+  $('tb-titulo').innerHTML = tabela(EB ? _t('Chance de acesso direto por rodada') : _t('Chance de título por rodada'),
+    [{ t: _t('Rodada'), l: 1 }].concat(topoCols.map(function (t) { return { t: nome(t) }; }), colsCtl),
     D.checkpoints.map(function (c) {
-      return '<tr>' + th(_n(c.rodada)) + td(pct(c.titulo.flamengo)) + td(pct(c.titulo.palmeiras)) + td(_t('{x} pts', { x: fx(c.erroPontos, 1) })) + td(_t('{a} de 6', { a: c.acertosG6 })) + td(_t('{a} de 4', { a: c.acertosZ4 })) + '</tr>';
+      return '<tr>' + th(_n(c.rodada)) + topoCols.map(function (t) { return td(pct(c.titulo[t])); }).join('') + linhaCtl(c) + '</tr>';
     }));
-  var colunasQueda = ['remo', 'chapecoense', 'botafogo', 'internacional', 'mirassol', 'gremio'];
+  var colunasQueda = EB ? D.queda.clubes.slice(-6) : ['remo', 'chapecoense', 'botafogo', 'internacional', 'mirassol', 'gremio'];
   $('tb-queda').innerHTML = tabela(_t('Chance de rebaixamento por rodada'),
     [{ t: _t('Rodada'), l: 1 }].concat(colunasQueda.map(function (t) { return { t: nome(t) }; })),
     D.checkpoints.map(function (c) { return '<tr>' + th(_n(c.rodada)) + colunasQueda.map(function (t) { return td(pct(c.queda[t])); }).join('') + '</tr>'; }));
 
-  /* ───── o que ficou ───── */
-  var inter = chk(24), mir = chk(24);
-  var primG6 = 0; D.checkpoints.some(function (c) { if (c.acertosG6 === 6) { primG6 = c.rodada; return true; } return false; });
-  var chapeCedo = D.checkpoints.filter(function (c) { return c.queda.chapecoense >= 98; })[0];
-  var c1 = chk(19);
-  $('ul-acertos').innerHTML = [
-    _t('O favorito da casa: quando apontou o mandante, o modelo acertou {p} ({a} de {n} jogos).', { p: b(pct(100 * R.H.acertos / R.H.apontados, 0)), a: _n(R.H.acertos), n: _n(R.H.apontados) }),
-    _t('A queda de {a} e {b}: já eram as mais ameaçadas na rodada {r0}, e {b} tinha {x} de chance de rebaixamento na rodada {r}.', { a: nome('remo'), b: nome('chapecoense'), x: b(pct(chapeCedo.queda.chapecoense, 0)), r: chapeCedo.rodada, r0: first.rodada }),
-    _t('A projeção de pontos melhorou ao longo do ano: o erro médio caiu de {a} pontos na rodada {r1} para {b} na rodada {r2}.', { a: b(fx(first.erroPontos, 1)), b: b(fx(last.erroPontos, 1)), r1: first.rodada, r2: last.rodada }),
-    _t('Os seis primeiros da tabela: a partir da rodada {r}, o grupo de seis com maior chance de G6 era exatamente o que terminou lá.', { r: primG6 }),
-    _t('Contra a taxa-base: log-loss de {a} contra {b} de quem chutasse sempre 47/27/26 (menor é melhor).', { a: b(fx(G.logLoss, 3)), b: fx(G.logLossBase, 3) }),
-  ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
-  $('ul-erros').innerHTML = [
-    _t('Empates: houve {n} no ano e o modelo não apontou nenhum, pois a chance de empate nunca passou de {m}. Na média a conta fechou ({p} previsto, {r} real), mas ele não separou os jogos que iam empatar dos outros: acertou a ordem em {auc} dos pares, quase um sorteio.', { n: b(_n(R.D.jogos)), m: pct(100 * E.max, 0), p: pct(100 * E.prevista), r: pct(taxaEmp), auc: b(pct(100 * E.auc)) }),
-    _t('O título: {p} foi o favorito até a rodada {r}, com {x} de chance na rodada {r19} contra {y} do {f}; {f} só virou favorito na rodada {r2}.', { p: nome('palmeiras'), r: ultPalm, x: b(pct(c1.titulo.palmeiras, 0)), r19: c1.rodada, y: pct(c1.titulo.flamengo, 0), f: nome('flamengo'), r2: primFla }),
-    _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato. Na rodada {r24} a chance de rebaixamento era de {q}.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0), r24: inter.rodada, q: pct(inter.queda[menor.t], 0) }),
-    _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),
-    _t('Os favoritos mais fortes: com {p} ou mais de confiança o modelo acertou {a} de {n} jogos ({x}), abaixo dos {y} previstos.', { p: pct(100 * topo.de, 0), a: _n(topo.acertos), n: _n(topo.jogos), x: b(pct(100 * topo.acertos / topo.jogos, 0)), y: pct(100 * topo.prevista, 0) }),
-    _t('{m} apareceu com {q} de risco de queda na rodada {r} e se salvou.', { m: nome('mirassol'), q: pct(mir.queda.mirassol, 0), r: mir.rodada }),
-    _t('O meio do ano: nas rodadas {de} a {ate} o acerto caiu para {p}.', { de: piorFase.de, ate: piorFase.ate, p: b(pct(100 * piorFase.acertos / piorFase.jogos, 0)) }),
-  ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  /* ───── Série B: quem chegou de fora ───── */
+  if (EB && D.origens) {
+    $('sec-origem').hidden = false;
+    var rotOrigem = { 'serie-a': _t('Rebaixados da Série A'), 'serie-b': _t('Já estavam na Série B'), outra: _t('Vindos da Série C ou de volta à B') };
+    $('lead-origem').textContent = _t('O modelo da Série B só conhece jogos da Série B. Aqui os clubes estão separados por onde jogaram na temporada anterior, para ver se quem chega de fora rende diferente do que ele previu.');
+    $('tb-origem').innerHTML = tabela(_t('Pontos reais × esperados por origem do clube'),
+      [{ t: _t('Origem@@coluna'), l: 1 }, { t: _t('Clubes@@coluna') }, { t: _t('Reais') }, { t: _t('Esperados') }, { t: _t('Diferença') }, { t: _t('Posição média') }],
+      D.origens.map(function (o) {
+        return '<tr>' + th(esc(rotOrigem[o.origem])) + td(_n(o.n)) + td(fx(o.reais, 1)) + td(fx(o.esperados, 1)) + td(b(sinal(o.reais - o.esperados, 1))) + td(fx(o.posicaoMedia, 1)) + '</tr>';
+      }));
+    var oA = D.origens.filter(function (o) { return o.origem === 'serie-a'; })[0];
+    if (oA) $('ref-origem').textContent = _t('Os {n} rebaixados da Série A ({lista}) somaram em média {r} pontos contra {e} esperados e terminaram, em média, na posição {p}. São poucos clubes, e {k} deles ficaram abaixo do esperado: não dá para tirar uma regra de uma temporada só.', {
+      n: _n(oA.n), k: _n(D.clubes.filter(function (c) { return c.origem === 'serie-a' && c.reais < c.esperados; }).length), lista: oA.clubes.map(nome).join(', '), r: fx(oA.reais, 1), e: fx(oA.esperados, 1), p: fx(oA.posicaoMedia, 1) });
+  }
 
-  $('nota').textContent = _t('Como foi calculado: as previsões são walk-forward (o modelo é reajustado a cada {k} rodadas só com jogos anteriores). Os pontos esperados vêm das probabilidades de cada jogo; as projeções de título e rebaixamento usam {n} simulações com semente fixa, e os jogos adiados com número de rodada anterior ao ponto de corte entram como já disputados. Dados gerados por scripts/gerar_balanco.js.', { k: D.refitACada, n: _n(D.simulacoes) });
+  /* ───── o que ficou ───── */
+  if (!EB) {
+    var inter = chk(24), mir = chk(24);
+    var primG6 = 0; D.checkpoints.some(function (c) { if (c.acertosG6 === 6) { primG6 = c.rodada; return true; } return false; });
+    var chapeCedo = D.checkpoints.filter(function (c) { return c.queda.chapecoense >= 98; })[0];
+    var c1 = chk(19);
+    $('ul-acertos').innerHTML = [
+      _t('O favorito da casa: quando apontou o mandante, o modelo acertou {p} ({a} de {n} jogos).', { p: b(pct(100 * R.H.acertos / R.H.apontados, 0)), a: _n(R.H.acertos), n: _n(R.H.apontados) }),
+      _t('A queda de {a} e {b}: já eram as mais ameaçadas na rodada {r0}, e {b} tinha {x} de chance de rebaixamento na rodada {r}.', { a: nome('remo'), b: nome('chapecoense'), x: b(pct(chapeCedo.queda.chapecoense, 0)), r: chapeCedo.rodada, r0: first.rodada }),
+      _t('A projeção de pontos melhorou ao longo do ano: o erro médio caiu de {a} pontos na rodada {r1} para {b} na rodada {r2}.', { a: b(fx(first.erroPontos, 1)), b: b(fx(last.erroPontos, 1)), r1: first.rodada, r2: last.rodada }),
+      _t('Os seis primeiros da tabela: a partir da rodada {r}, o grupo de seis com maior chance de G6 era exatamente o que terminou lá.', { r: primG6 }),
+      _t('Contra a taxa-base: log-loss de {a} contra {b} de quem chutasse sempre {t} (menor é melhor).', { a: b(fx(G.logLoss, 3)), b: fx(G.logLossBase, 3), t: taxaBase }),
+    ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('ul-erros').innerHTML = [
+      _t('Empates: houve {n} no ano e o modelo não apontou nenhum, pois a chance de empate nunca passou de {m}. Na média a conta fechou ({p} previsto, {r} real), mas ele não separou os jogos que iam empatar dos outros: acertou a ordem em {auc} dos pares, quase um sorteio.', { n: b(_n(R.D.jogos)), m: pct(100 * E.max, 0), p: pct(100 * E.prevista), r: pct(taxaEmp), auc: b(pct(100 * E.auc)) }),
+      _t('O título: {p} foi o favorito até a rodada {r}, com {x} de chance na rodada {r19} contra {y} do {f}; {f} só virou favorito na rodada {r2}.', { p: nome('palmeiras'), r: ultPalm, x: b(pct(c1.titulo.palmeiras, 0)), r19: c1.rodada, y: pct(c1.titulo.flamengo, 0), f: nome('flamengo'), r2: primFla }),
+      _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato. Na rodada {r24} a chance de rebaixamento era de {q}.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0), r24: inter.rodada, q: pct(inter.queda[menor.t], 0) }),
+      _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),
+      _t('Os favoritos mais fortes: com {p} ou mais de confiança o modelo acertou {a} de {n} jogos ({x}), abaixo dos {y} previstos.', { p: pct(100 * topo.de, 0), a: _n(topo.acertos), n: _n(topo.jogos), x: b(pct(100 * topo.acertos / topo.jogos, 0)), y: pct(100 * topo.prevista, 0) }),
+      _t('{m} apareceu com {q} de risco de queda na rodada {r} e se salvou.', { m: nome('mirassol'), q: pct(mir.queda.mirassol, 0), r: mir.rodada }),
+      _t('O meio do ano: nas rodadas {de} a {ate} o acerto caiu para {p}.', { de: piorFase.de, ate: piorFase.ate, p: b(pct(100 * piorFase.acertos / piorFase.jogos, 0)) }),
+    ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  } else {
+    var primZ4 = 0; D.checkpoints.some(function (c) { if (c.acertosZ4 === 4) { primZ4 = c.rodada; return true; } return false; });
+    var primG6 = 0; D.checkpoints.some(function (c) { if (c.acertosG6 === 6) { primG6 = c.rodada; return true; } return false; });
+    var primCamp = 0; D.checkpoints.some(function (c) { if (c.favorito === D.campeao) { primCamp = c.rodada; return true; } return false; });
+    var oAx = (D.origens || []).filter(function (o) { return o.origem === 'serie-a'; })[0];
+    var acertos = [
+      _t('O favorito da casa: quando apontou o mandante, o modelo acertou {p} ({a} de {n} jogos).', { p: b(pct(100 * R.H.acertos / R.H.apontados, 0)), a: _n(R.H.acertos), n: _n(R.H.apontados) }),
+      _t('A projeção de pontos melhorou ao longo do ano: o erro médio caiu de {a} pontos na rodada {r1} para {b} na rodada {r2}.', { a: b(fx(first.erroPontos, 1)), b: b(fx(last.erroPontos, 1)), r1: first.rodada, r2: last.rodada }),
+      primZ4 ? _t('A queda: a partir da rodada {r}, os quatro clubes com maior chance de rebaixamento eram exatamente os que caíram.', { r: primZ4 }) : '',
+      primG6 ? _t('Os seis primeiros da tabela: a partir da rodada {r}, o grupo de seis com maior chance de G6 era exatamente o que terminou lá.', { r: primG6 }) : '',
+      _t('Contra a taxa-base: log-loss de {a} contra {b} de quem chutasse sempre {t} (menor é melhor).', { a: b(fx(G.logLoss, 3)), b: fx(G.logLossBase, 3), t: taxaBase }),
+    ];
+    var erros = [
+      _t('Empates: houve {n} no ano e o modelo não apontou nenhum, pois a chance de empate nunca passou de {m}. Na média a conta fechou ({p} previsto, {r} real), mas ele não separou os jogos que iam empatar dos outros: acertou a ordem em {auc} dos pares, quase um sorteio.', { n: b(_n(R.D.jogos)), m: pct(100 * E.max, 0), p: pct(100 * R.D.probMedia), r: pct(100 * R.D.freqReal), auc: pct(100 * E.auc, 0) }),
+      primCamp ? _t('O campeão: {c} só apareceu como favorito ao acesso direto na rodada {r}.', { c: nome(D.campeao), r: primCamp }) : _t('O campeão: {c} nunca foi o favorito ao acesso direto em nenhum dos pontos de controle.', { c: nome(D.campeao) }),
+      _t('{i}: esperava-se {e} pontos e vieram {r} ({d}), a maior queda de rendimento do campeonato.', { i: nome(menor.t), e: fx(menor.esperados, 0), r: menor.reais, d: sinal(menor.reais - menor.esperados, 0) }),
+      _t('{c}: rendeu {d} pontos acima do esperado ({r} contra {e}), a maior diferença para cima.', { c: nome(maior.t), d: b(sinal(maior.reais - maior.esperados, 0)), r: maior.reais, e: fx(maior.esperados, 0) }),
+      _t('Os favoritos mais fortes: na faixa de {f} de confiança o modelo acertou {a} de {n} jogos ({x}), contra {y} previstos.', { f: rotFaixa(gap), a: _n(gap.acertos), n: _n(gap.jogos), x: b(pct(100 * gap.acertos / gap.jogos, 0)), y: pct(100 * gap.prevista, 0) }),
+      _t('O meio do ano: nas rodadas {de} a {ate} o acerto caiu para {p}.', { de: piorFase.de, ate: piorFase.ate, p: b(pct(100 * piorFase.acertos / piorFase.jogos, 0)) }),
+    ];
+    $('ul-acertos').innerHTML = acertos.filter(Boolean).map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('ul-erros').innerHTML = erros.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  }
+
+  $('nota').textContent = _t('Como foi calculado: as previsões são walk-forward (o modelo é reajustado a cada {k} rodadas só com jogos anteriores). Os pontos esperados vêm das probabilidades de cada jogo; as projeções de {topo} e rebaixamento usam {n} simulações com semente fixa, e os jogos adiados com número de rodada anterior ao ponto de corte entram como já disputados. Dados gerados por scripts/gerar_balanco.js.', { k: D.refitACada, n: _n(D.simulacoes), topo: EB ? _t('acesso@@projeção') : _t('título@@projeção') });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../service-worker.js', { scope: '../' }).catch(function () {});
 })();

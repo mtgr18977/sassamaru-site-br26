@@ -3,11 +3,16 @@
 (function (root, factory) {
   var d = factory();
   if (typeof module === 'object' && module.exports) module.exports = d;
-  if (root) root.BALANCO = d;
+  if (root) { root.BALANCOS = root.BALANCOS || {}; root.BALANCOS['serie-a'] = d; }
 })(typeof window !== 'undefined' ? window : null, function () {
   return {
  "competicao": "serie-a",
  "temporada": 2026,
+ "taxaBase": [
+  0.47,
+  0.27,
+  0.26
+ ],
  "simulacoes": 5000,
  "refitACada": 4,
  "campeao": "flamengo",
@@ -802,6 +807,29 @@
    "acertosG6": 6,
    "acertosZ4": 3
   }
- ]
+ ],
+ "topo": {
+  "clubes": [
+   "flamengo",
+   "palmeiras",
+   "cruzeiro"
+  ],
+  "faixa": [
+   1,
+   1
+  ]
+ },
+ "queda": {
+  "clubes": [
+   "coritiba",
+   "vitoria",
+   "gremio",
+   "mirassol",
+   "botafogo",
+   "internacional",
+   "remo",
+   "chapecoense"
+  ]
+ }
 };
 });

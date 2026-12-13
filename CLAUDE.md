@@ -13,7 +13,7 @@ npm run test:backtest      # Walk-forward accuracy regression gate — run this
 npm run test:backtest:b    # same gate for Série B (COMP=serie-b)
 npm run test:competicoes   # calendar / current round / Série B dataset and importer
 npm run test:simulacao      # Season simulator, club-modal bands vs zones, crest colours for every club
-npm run test:balanco        # Season review data (datasets/balanco-2026.js): totals add up, match the CSV's final table
+npm run test:balanco        # Season review data (datasets/balanco-2026.js and balanco-serie-b-2026.js): totals add up, match the CSV's final table
 npm run test:selecoes      # Selection model tests (111 assertions)
 npm run test:pwa           # PWA compliance tests (manifest, service worker, icons)
 npm run test:copa          # Copa 2026 bracket tests
@@ -32,7 +32,7 @@ Static HTML + vanilla JavaScript PWA — no build process, no framework.
 ### App shell (Sassamaru 2026)
 
 The product is called **Sassamaru 2026**. `shell/shell.js` + `shell/shell.css` inject the sticky top tab
-bar (Início · Série A · Série B · Clubes · Seleções · Copa 2026 · Docs; Série A/B have a second row: Previsão da rodada · Classificação · Simulação da temporada · Balanço da temporada — Série B has no simulation nor review), move the `PT | EN | 中文`
+bar (Início · Série A · Série B · Clubes · Seleções · Copa 2026 · Docs; Série A/B have a second row: Previsão da rodada · Classificação · Simulação da temporada · Balanço da temporada — Série B has no simulation), move the `PT | EN | 中文`
 switcher into it and show an "Instalar app" button on `beforeinstallprompt`. Every page loads them right
 after `i18n/i18n.js`. To add a section: add it to `TABS` in `shell/shell.js` (each tab has an `on(page, params)` predicate; both divisions share `apps/index.html?comp=`), add `Nome@@aba` to
 `i18n/{en,zh}.js`, precache the page in `service-worker.js`. `index.html` is the home page (what the
@@ -185,9 +185,9 @@ became a 21st club in the table.
 
 ### Season review (Balanço da temporada)
 
-`apps/balanco.html` (Série A sub-tab, after the season ends) only *draws* `datasets/balanco-2026.js`, which is **generated**, not hand-edited:
-`node scripts/gerar_balanco.js` redoes the walk-forward predictions of the CSV's last season match by match (same method as the backtest) and the
-title/relegation projections at 10 points of the year (seeded Monte Carlo), then `npm run test:balanco` checks the totals and the final table against the CSV.
+`apps/balanco.html` (sub-tab of Série A, and of Série B via `?comp=serie-b`, after the season ends) only *draws* `datasets/balanco-2026.js` / `datasets/balanco-serie-b-2026.js`, which are **generated**, not hand-edited:
+`node scripts/gerar_balanco.js [--comp serie-b]` redoes the walk-forward predictions of the CSV's last season match by match (same method as the backtest) and the
+title/relegation projections at 10 points of the year (seeded Monte Carlo), then `npm run test:balanco` checks the totals and the final table against the CSV. The Série B file also has the promotion picture (direct, playoff) and a table of where each club came from (relegated from A / already in B / other), to see whether the B-only model misjudges clubs that arrive from outside.
 Charts are inline SVG/CSS built from theme tokens (never fixed colours), each with an equivalent table. Next season: generate a new data file and point the page at it.
 
 ### PWA
