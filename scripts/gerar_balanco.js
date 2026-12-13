@@ -142,8 +142,8 @@ if (EH_B) {
   const csvA = fs.readFileSync(path.join(ROOT, C.obter('serie-a').csv), 'utf8').split('\n');
   const cabA = csvA[0].split(',').map((x) => x.trim());
   const rowsA = csvA.slice(1).filter((l) => l.trim()).map((l) => { const c = l.split(','); const o = {}; cabA.forEach((h, j) => { o[h] = c[j]; }); return o; });
-  // A temporada 2025 da A está no CSV sem número de rodada, e o modelo a descarta (parseRows): por isso a lista
-  // de clubes vem das últimas 760 linhas do arquivo (2025 e 2026, 380 jogos cada), não das temporadas detectadas.
+  // Os clubes da A 2025 vêm das 380 linhas anteriores às de 2026 (cada temporada tem 380 jogos), sem depender
+  // da detecção de temporadas do modelo.
   const viaA = new Set(rowsA.slice(-760, -380).flatMap((r) => [M.normalizeTeam(r.mandante), M.normalizeTeam(r.visitante)]));
   if (viaA.size !== 20) throw new Error('as 380 linhas da A 2025 deveriam ter 20 clubes, vieram ' + viaA.size);
   const naB = new Set(parsed.filter((g) => g.season >= si - 3 && g.season < si).flatMap((g) => [g.home, g.away]));

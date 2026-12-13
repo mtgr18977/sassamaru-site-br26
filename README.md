@@ -53,8 +53,8 @@ Precisão do modelo de clubes (backtest walk-forward; Série A n = 1 140, Série
 
 | | log-loss | RPS | acurácia |
 |---|---|---|---|
-| Série A — modelo | 1,027 | 0,212 | 48,8% |
-| Série A — taxa-base fixa 47/27/26 | 1,055 | 0,221 | 47,6% |
+| Série A — modelo | 1,016 | 0,207 | 50,9% |
+| Série A — taxa-base fixa 47/27/26 | 1,048 | 0,219 | 48,8% |
 | Série B — modelo | 1,045 | 0,215 | 47,0% |
 | Série B — taxa-base 49/27/24 | 1,054 | 0,218 | 47,8% |
 
