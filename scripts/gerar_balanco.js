@@ -15,7 +15,13 @@ const M = require(path.join(ROOT, 'modelos/model.js'));
 const C = require(path.join(ROOT, 'modelos/competicoes.js'));
 const S = require(path.join(ROOT, 'modelos/simulacao.js'));
 
-const comp = C.obter('serie-a');
+// node scripts/gerar_balanco.js [--comp serie-a|serie-b]   (padrão: serie-a)
+const iComp = process.argv.indexOf('--comp');
+const comp = C.obter(iComp > 0 ? process.argv[iComp + 1] : 'serie-a');
+const EH_B = comp.id === 'serie-b';
+const ARQUIVO = EH_B ? 'datasets/balanco-serie-b-2026.js' : 'datasets/balanco-2026.js';
+const NOME_DIVISAO = EH_B ? 'Série B' : 'Série A';
+const calendario = require(path.join(ROOT, 'datasets/calendario.js'));
 const CHECKPOINTS = [5, 10, 15, 19, 24, 28, 32, 34, 36, 37];
 const SIMULACOES = 5000;
 const REFIT = 4;
@@ -126,12 +132,40 @@ for (const t of new Set(J.flatMap((j) => [j.home, j.away]))) {
 }
 clubes.sort((a, b) => (b.reais - b.esperados) - (a.reais - a.esperados));
 
-// ── 3. projeções em vários pontos do ano ──
 const estadoFinal = M.computeSeasonState(rows);
 const tabelaFinal = estadoFinal.teams, ptsFinais = {};
 tabelaFinal.forEach((t) => { ptsFinais[t] = estadoFinal.standings.get(t).pts; });
+
+// ── 2b. Série B: de onde veio cada clube (a pergunta é se o modelo, que só conhece a B, erra mais com quem chegou de fora) ──
+let origens = null;
+if (EH_B) {
+  const csvA = fs.readFileSync(path.join(ROOT, C.obter('serie-a').csv), 'utf8').split('\n');
+  const cabA = csvA[0].split(',').map((x) => x.trim());
+  const rowsA = csvA.slice(1).filter((l) => l.trim()).map((l) => { const c = l.split(','); const o = {}; cabA.forEach((h, j) => { o[h] = c[j]; }); return o; });
+  // A temporada 2025 da A está no CSV sem número de rodada, e o modelo a descarta (parseRows): por isso a lista
+  // de clubes vem das últimas 760 linhas do arquivo (2025 e 2026, 380 jogos cada), não das temporadas detectadas.
+  const viaA = new Set(rowsA.slice(-760, -380).flatMap((r) => [M.normalizeTeam(r.mandante), M.normalizeTeam(r.visitante)]));
+  if (viaA.size !== 20) throw new Error('as 380 linhas da A 2025 deveriam ter 20 clubes, vieram ' + viaA.size);
+  const naB = new Set(parsed.filter((g) => g.season >= si - 3 && g.season < si).flatMap((g) => [g.home, g.away]));
+  const pos = {}; tabelaFinal.forEach((t, i) => { pos[t] = i + 1; });
+  clubes.forEach((c) => { c.origem = viaA.has(c.t) ? 'serie-a' : naB.has(c.t) ? 'serie-b' : 'outra'; c.posicao = pos[c.t]; });
+  origens = ['serie-a', 'serie-b', 'outra'].map((o) => {
+    const g = clubes.filter((c) => c.origem === o);
+    return { origem: o, clubes: g.map((c) => c.t), n: g.length,
+      reais: r1(g.reduce((x, c) => x + c.reais, 0) / g.length), esperados: r1(g.reduce((x, c) => x + c.esperados, 0) / g.length),
+      posicaoMedia: r1(g.reduce((x, c) => x + c.posicao, 0) / g.length) };
+  }).filter((o) => o.n > 0);
+}
+function acessoB() {
+  const conf = calendario['serie-b-2026'].playoff.confrontos.map((c) => C.resumoPlayoff(c).classificado);
+  return { acesso: tabelaFinal.slice(0, 2), playoff: tabelaFinal.slice(2, 6), promovidosPlayoff: conf.map((t) => M.normalizeTeam(t)), origens };
+}
+
+// ── 3. projeções em vários pontos do ano ──
 const G6 = new Set(tabelaFinal.slice(0, 6)), Z4 = new Set(tabelaFinal.slice(-4));
-const TITULO = ['flamengo', 'palmeiras', 'cruzeiro'];
+// o que o gráfico do topo acompanha: título na A (1º), acesso direto na B (1º–2º); na B os 4 primeiros da tabela final
+const FAIXA_TOPO = EH_B ? [1, 2] : [1, 1];
+const TITULO = EH_B ? tabelaFinal.slice(0, 4) : ['flamengo', 'palmeiras', 'cruzeiro'];
 const checkpoints = CHECKPOINTS.map((r) => {
   const rr = toRows(anterior.concat(atual.filter((g) => g.round <= r)));
   const mod = M.buildModel(rr, { trainFromSeason: 0 }), st = M.computeSeasonState(rr);
@@ -139,38 +173,40 @@ const checkpoints = CHECKPOINTS.map((r) => {
   const pr = (t, a, b) => S.probabilidade(sim, t, a, b);
   const top = (f, k) => st.teams.slice().sort((a, b) => f(b) - f(a)).slice(0, k);
   const titulo = {}, queda = {};
-  st.teams.forEach((t) => { titulo[t] = Math.round(pr(t, 1, 1) * 1000) / 10; queda[t] = Math.round(pr(t, 17, 20) * 1000) / 10; });
+  st.teams.forEach((t) => { titulo[t] = Math.round(pr(t, FAIXA_TOPO[0], FAIXA_TOPO[1]) * 1000) / 10; queda[t] = Math.round(pr(t, 17, 20) * 1000) / 10; });
   return {
     rodada: r, jogosRestantes: st.remaining.length, titulo, queda,
-    favorito: top((t) => pr(t, 1, 1), 1)[0],
+    favorito: top((t) => pr(t, FAIXA_TOPO[0], FAIXA_TOPO[1]), 1)[0],
     erroPontos: r1(tabelaFinal.reduce((s, t) => s + Math.abs(sim.times[t].pontos - ptsFinais[t]), 0) / tabelaFinal.length),
     acertosG6: top((t) => pr(t, 1, 6), 6).filter((t) => G6.has(t)).length,
     acertosZ4: top((t) => pr(t, 17, 20), 4).filter((t) => Z4.has(t)).length,
   };
 });
 // só guarda o necessário: título dos 3 primeiros colocados e risco de queda de quem terminou do 13º para baixo
-const quedaClubes = tabelaFinal.slice(12);
+const quedaClubes = EH_B ? tabelaFinal.slice(-8) : tabelaFinal.slice(12);
 checkpoints.forEach((c) => {
   c.titulo = Object.fromEntries(TITULO.map((t) => [t, c.titulo[t]]));
   c.queda = Object.fromEntries(quedaClubes.map((t) => [t, c.queda[t]]));
 });
 
 const dados = {
-  competicao: 'serie-a', temporada: 2026, simulacoes: SIMULACOES, refitACada: REFIT,
+  competicao: comp.id, temporada: 2026, taxaBase: [taxaBase.pH, taxaBase.pD, taxaBase.pA], simulacoes: SIMULACOES, refitACada: REFIT,
   campeao: tabelaFinal[0], rebaixados: tabelaFinal.slice(-4), classificacaoFinal: tabelaFinal.map((t) => ({ t, nome: nome(t), pts: ptsFinais[t] })),
   geral, porResultado, porFase, confianca, empates, maioresErros, maioresAcertos, clubes, checkpoints,
+  topo: { clubes: TITULO, faixa: FAIXA_TOPO }, queda: { clubes: quedaClubes },
 };
+if (EH_B) Object.assign(dados, acessoB());
 if (process.argv.includes('--stdout')) { console.log(JSON.stringify({ geral, porResultado, porFase, empates }, null, 1)); process.exit(0); }
 const corpo = JSON.stringify(dados, null, 1);
-fs.writeFileSync(path.join(ROOT, 'datasets/balanco-2026.js'),
-`/* Balanço da temporada 2026 da Série A (previsões walk-forward jogo a jogo + projeções ao longo do ano).
- * GERADO por scripts/gerar_balanco.js — não edite à mão. Lido por apps/balanco.html. */
+fs.writeFileSync(path.join(ROOT, ARQUIVO),
+`/* Balanço da temporada 2026 da ${NOME_DIVISAO} (previsões walk-forward jogo a jogo + projeções ao longo do ano).
+ * GERADO por scripts/gerar_balanco.js${EH_B ? ' --comp serie-b' : ''} — não edite à mão. Lido por apps/balanco.html. */
 (function (root, factory) {
   var d = factory();
   if (typeof module === 'object' && module.exports) module.exports = d;
-  if (root) root.BALANCO = d;
+  if (root) { root.BALANCOS = root.BALANCOS || {}; root.BALANCOS['${comp.id}'] = d; }
 })(typeof window !== 'undefined' ? window : null, function () {
   return ${corpo};
 });
 `);
-console.log(`ok: ${n} jogos, ${acertos} acertos (${(100 * acertos / n).toFixed(1)}%), log-loss ${geral.logLoss} × ${geral.logLossBase}; datasets/balanco-2026.js`);
+console.log(`ok: ${n} jogos, ${acertos} acertos (${(100 * acertos / n).toFixed(1)}%), log-loss ${geral.logLoss} × ${geral.logLossBase}; ${ARQUIVO}`);
