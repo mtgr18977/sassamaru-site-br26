@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Run tests
-npm test                   # Eight suites (model, selecoes, pwa, copa, i18n, competicoes, simulacao, balanco)
+npm test                   # Seven suites (model, selecoes, pwa, i18n, competicoes, simulacao, balanco)
 npm run test:model         # Club model unit tests
 npm run test:backtest      # Walk-forward accuracy regression gate — run this
                            # after ANY change to the Brasileirão model math
@@ -16,7 +16,6 @@ npm run test:simulacao      # Season simulator, club-modal bands vs zones, crest
 npm run test:balanco        # Season review data (datasets/balanco-2026.js and balanco-serie-b-2026.js): totals add up, match the CSV's final table
 npm run test:selecoes      # Selection model tests (111 assertions)
 npm run test:pwa           # PWA compliance tests (manifest, service worker, icons)
-npm run test:copa          # Copa 2026 bracket tests
 npm run test:i18n          # Translations: en/zh coverage, placeholders, _t() keys, docs blocks
 
 npm run audit:a11y         # axe-core on every page, light/dark × desktop/phone (needs: npm i --no-save axe-core playwright + a static server); not part of npm test
@@ -32,9 +31,9 @@ Static HTML + vanilla JavaScript PWA — no build process, no framework.
 ### App shell (Sassamaru 2026)
 
 The product is called **Sassamaru 2026**. `shell/shell.js` + `shell/shell.css` inject the sticky top tab
-bar (Início · Série A · Série B · Clubes · Seleções · Copa 2026 · Docs; Série A/B have a second row: Previsão da rodada · Classificação · Simulação da temporada · Balanço da temporada — Série B has no simulation), move the `PT | EN | 中文`
+bar (Início · Série A · Série B · Clubes · Seleções · Docs; Série A/B have a second row: Temporada 2027 (the main page of each division) · Classificação 2026 · Balanço 2026, the record of the finished season), move the `PT | EN | 中文`
 switcher into it and show an "Instalar app" button on `beforeinstallprompt`. Every page loads them right
-after `i18n/i18n.js`. To add a section: add it to `TABS` in `shell/shell.js` (each tab has an `on(page, params)` predicate; both divisions share `apps/index.html?comp=`), add `Nome@@aba` to
+after `i18n/i18n.js`. To add a section: add it to `TABS` in `shell/shell.js` (each tab has an `on(page, params)` predicate; both divisions share `apps/temporada.html?comp=`), add `Nome@@aba` to
 `i18n/{en,zh}.js`, precache the page in `service-worker.js`. `index.html` is the home page (what the
 site contains, data status, backtest numbers) — its figures are hand-written, update them with the data.
 
@@ -109,12 +108,10 @@ light green made for text; horizontally scrolling boxes get keyboard focus/role/
   - `competicoes.js` — division registry + `statusCalendario()`
   - `simulacao.js` — seeded Monte Carlo of the rest of the season (`simularTemporada`, `probabilidade`)
   - `clubes.js` — club crests: real PNG in `icons/clubes/<chave>.png` (downloaded from Wikipedia by `scripts/baixar_escudos.py`, sources in `icons/clubes/fontes.csv`), with a generated SVG crest (`escudoSvg`, club colour + initials) as fallback. Every club of both divisions needs a colour and a PNG (tested): when a club is promoted, add it to `CORES` and to `CLUBES` in the script and run it with `--so <chave>`
-- `apps/` — Interactive prediction UIs. `apps/index.html` loads `../modelos/model.js` via `<script src>`
-- `simulacoes/` — Simulation pages with the dataset embedded inline. `bench-brasileirao2026.html`
-  also loads `../modelos/model.js`; `bench-copa2026.html` (and `apps/bench-selecoes.html`) still carry
-  their own inline copy of the selections model — change `selecoes-model.js` and they do not follow
+- `apps/` — Pages. `apps/temporada.html` (main), `tabela.html`, `balanco.html`, `clubes.html` load `../modelos/model.js` via `<script src>` and read the CSVs by `fetch`
+  `apps/bench-selecoes.html` still carries its own inline copy of the selections model — change `selecoes-model.js` and it does not follow
 - `datasets/` — CSV data files
-- `tests/` — Node tests: model math, walk-forward backtest, PWA compliance, Copa bracket
+- `tests/` — Node tests: model math, walk-forward backtest, PWA compliance
 
 Do NOT paste the model back inline into a page. The Brasileirão model used to exist as three
 diverging hand-copied versions with different constants and no test covering any of them.
@@ -169,10 +166,7 @@ search rather than jointly.
 
 The 2025 block of the Série A CSV (IDs 8786–9165) has **reconstructed** round numbers (from `campeonato-brasileiro-full_ate_2025.csv` dates + calendar constraints, see `datasets/readme.md`) and is stored in round order like the other seasons — `detectSeasons` needs round 1 first, and the original newest-first order merged 2025 into 2026. `tests/competicoes.test.js` pins 24 seasons × 380 games.
 
-New match results go into the `window.__EMBEDDED_CSV__` block of **both**
-`simulacoes/bench-brasileirao2026.html` and `apps/index.html`, plus
-`datasets/campeonato-brasileiro-limpo.csv` (the file the Node backtest reads).
-These drift apart easily — `apps/index.html` has been left several rounds behind before.
+New match results go into `datasets/campeonato-brasileiro-limpo.csv` (the pages `fetch` it; there are no embedded copies any more).
 Then, in this order: update `datasets/calendario.js` (see *Competitions and calendar*), run `npm test` and
 `npm run test:backtest`, refresh the hand-written numbers (`index.html`, `README.md`, `datasets/readme.md`,
 the accuracy table below) and bump `CACHE_VERSION` in `service-worker.js`.

@@ -1,7 +1,7 @@
 {
   "name": "Sassamaru 2026",
   "short_name": "Sassamaru",
-  "description": "Previsões e simulações do Brasileirão e da Copa do Mundo 2026",
+  "description": "Temporada 2027 do Brasileirão Séries A e B: chances de título, vaga e rebaixamento",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -46,10 +46,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Brasileirão 2026",
-      "short_name": "Brasileirão",
-      "description": "Simulação da temporada",
-      "url": "./simulacoes/bench-brasileirao2026.html",
+      "name": "Série A 2027",
+      "short_name": "Série A",
+      "description": "Chances na temporada 2027 da Série A",
+      "url": "./apps/temporada.html?comp=serie-a",
       "icons": [
         {
           "src": "./icons/icon-192.png",
@@ -58,10 +58,10 @@
       ]
     },
     {
-      "name": "Prever rodada",
-      "short_name": "Rodada",
-      "description": "Previsão de partidas do Brasileirão",
-      "url": "./apps/index.html",
+      "name": "Série B 2027",
+      "short_name": "Série B",
+      "description": "Chances na temporada 2027 da Série B",
+      "url": "./apps/temporada.html?comp=serie-b",
       "icons": [
         {
           "src": "./icons/icon-192.png",
@@ -70,21 +70,9 @@
       ]
     },
     {
-      "name": "Copa do Mundo",
-      "short_name": "Copa 2026",
-      "description": "Previsões das Seleções — Copa 2026",
-      "url": "./apps/bench-selecoes.html",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Classificação",
+      "name": "Classificação 2026",
       "short_name": "Tabela",
-      "description": "Classificação do Brasileirão e título",
+      "description": "Classificação final de 2026 e campeões",
       "url": "./apps/tabela.html",
       "icons": [
         {

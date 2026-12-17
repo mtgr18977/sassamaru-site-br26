@@ -949,6 +949,9 @@
   /* ── nomes de seleções (dataset em inglês → zh; chave team:<nome normalizado>) ── */
 
   /* ── Temporada 2027 (apps/temporada.html) ── */
+  "Simulação de {n} temporadas completas de 2027: é uma probabilidade, não uma previsão.": "Simulation of {n} complete 2027 seasons: it is a probability, not a forecast.",
+  "Classificação 2026@@sub": "2026 standings",
+  "Balanço 2026@@sub": "2026 season review",
   "Temporada 2027@@sub": "2027 season",
   "Temporada {ano} — {nome}": "{ano} season — {nome}",
   "Simulação de {n} temporadas completas ({j} jogos cada) com os {c} clubes de {ano}. A tabela da CBF ainda não saiu: não há rodadas nem datas.": "Simulation of {n} complete seasons ({j} matches each) with the {c} clubs of {ano}. The CBF fixture list is not out yet: no rounds or dates.",

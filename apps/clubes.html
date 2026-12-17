@@ -25,6 +25,7 @@
   <script src="../modelos/competicoes.js"></script>
   <script src="../modelos/simulacao.js"></script>
   <script src="../modelos/clubes.js"></script>
+  <script src="../datasets/temporada-2027.js"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -143,15 +144,11 @@
       if (!r.ok) throw new Error(comp.nome + ': HTTP ' + r.status);
       return r.text();
     }).then(function (t) {
-      var rows = parseCsv(t), st = Model.computeSeasonState(rows), nomes = {};
-      // nome de exibição = grafia do CSV (a última vence), indexada pelo nome normalizado do modelo
-      rows.forEach(function (r) { nomes[Model.normalizeTeam(r.mandante)] = r.mandante; nomes[Model.normalizeTeam(r.visitante)] = r.visitante; });
-      // critérios da CBF: pontos, vitórias, saldo de gols, gols pró
-      var tabela = st.teams.slice().sort(function (a, b) {
-        var x = st.standings.get(a), y = st.standings.get(b);
-        return y.pts - x.pts || y.w - x.w || y.gd - x.gd || y.gf - x.gf || a.localeCompare(b, 'pt');
-      });
-      estado[id] = { comp: comp, rows: rows, st: st, nomes: nomes, tabela: tabela, sim: null };
+      // temporada 2027: os clubes vêm de datasets/temporada-2027.js (a temporada ainda não começou, não há tabela)
+      var rows = parseCsv(t), lista = window.TEMPORADA_2027[id].clubes, nomes = {};
+      lista.forEach(function (c) { nomes[Model.normalizeTeam(c[0])] = c[0]; });
+      var st = Sim.estadoInicial(Model, lista.map(function (c) { return c[0]; }));
+      estado[id] = { comp: comp, rows: rows, st: st, nomes: nomes, sim: null };
     });
   }
 
@@ -178,11 +175,10 @@
   function faixaPos(f) { return f.de === f.ate ? _o(f.de) : _o(f.de) + '–' + _o(f.ate); }
 
   function corpo() {
-    var d = estado[aberto.id], chave = aberto.chave, nome = d.nomes[chave], s = d.st.standings.get(chave);
-    var pos = d.tabela.indexOf(chave) + 1;
+    var d = estado[aberto.id], chave = aberto.chave, nome = d.nomes[chave];
     $('m-escudo').innerHTML = '<span class="ebox">' + Clubes.escudoImg(chave, nome, '../') + '</span>';
     $('m-nome').textContent = nome;
-    $('m-sub').textContent = _t(d.comp.nome) + ' · ' + _t('{pos} lugar · {pts} pts · {j} jogos', { pos: _o(pos), pts: _n(s.pts), j: _n(s.played) });
+    $('m-sub').textContent = _t('Temporada {ano} — {nome}', { ano: window.TEMPORADA_2027.temporada, nome: d.comp.nome });
     if (d.erro) { $('m-corpo').innerHTML = '<div class="err">' + esc(_t('Não foi possível calcular as chances.')) + ' (' + esc(d.erro) + ')</div>'; return; }
     if (!d.sim) { $('m-corpo').innerHTML = '<div class="m-calc">' + esc(_t('Calculando as chances…')) + '</div>'; return; }
     var ms = d.sim.times[chave], um = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
@@ -193,7 +189,7 @@
         '<td class="f-bar"><div class="trilho"><b class="' + meta.cls + '" style="width:' + (p * 100).toFixed(1) + '%' + (p > 0 ? '' : ';min-width:0') + '"></b></div></td>' +
         '<td class="f-pct">' + esc(pct(p)) + '</td></tr>';
     }).join('');
-    var nota = _t('Simulação de {n} temporadas a partir da tabela atual: é uma probabilidade, não uma previsão.', { n: _n(d.sim.n) });
+    var nota = _t('Simulação de {n} temporadas completas de 2027: é uma probabilidade, não uma previsão.', { n: _n(d.sim.n) });
     if (d.comp.id === 'serie-b') nota += ' ' + _t('Na Série B sobem 4 clubes: os 2 primeiros e os 2 vencedores do playoff entre o 3º e o 6º.');
     $('m-corpo').innerHTML = '<table class="chances"><tbody>' + linhas + '</tbody></table>' +
       '<div class="proj"><div><b>' + esc(_n(ms.pontos, um)) + '</b><span>' + esc(_t('pontos projetados')) + '</span></div>' +

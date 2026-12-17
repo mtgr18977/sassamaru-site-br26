@@ -1075,6 +1075,9 @@
   "team:faroe islands": "法罗群岛",
   "team:gibraltar": "直布罗陀",
   /* ── Temporada 2027 (apps/temporada.html) ── */
+  "Simulação de {n} temporadas completas de 2027: é uma probabilidade, não uma previsão.": "模拟了{n}个完整的2027赛季：这是概率，不是预测。",
+  "Classificação 2026@@sub": "2026年积分榜",
+  "Balanço 2026@@sub": "2026赛季回顾",
   "Temporada 2027@@sub": "2027赛季",
   "Temporada {ano} — {nome}": "{ano}赛季 — {nome}",
   "Simulação de {n} temporadas completas ({j} jogos cada) com os {c} clubes de {ano}. A tabela da CBF ainda não saiu: não há rodadas nem datas.": "用{ano}赛季的{c}支球队模拟了{n}个完整赛季（每个赛季{j}场比赛）。巴西足协尚未公布赛程：暂无轮次和日期。",

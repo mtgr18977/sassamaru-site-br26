@@ -356,15 +356,8 @@ section('Dataset da Série A (24 temporadas, 2025 com rodadas reconstruídas)');
   const ultimas = seasons.slice(-2).map((t) => parsed[t.startIdx]._rod);
   ok(ultimas.every((r) => r === 1), '2025 e 2026 começam pela rodada 1 (bloco em ordem de rodada)');
 
-  // as cópias embutidas nas páginas têm de trazer o mesmo bloco de 2025
   const bloco = linhas.filter((l) => { const id = Number(l.split(',')[0]); return id >= 8786 && id <= 9165; });
   ok(bloco.length === 380, 'o CSV tem as 380 linhas de 2025 (IDs 8786–9165)');
-  for (const arq of ['apps/index.html', 'simulacoes/bench-brasileirao2026.html']) {
-    const html = fs.readFileSync(path.join(ROOT, arq), 'utf8');
-    const emb = new Set(html.split('\n').map((l) => l.replace(/^.*`(?=\d)/, '').replace(/\r$/, '')));
-    const faltam = bloco.filter((l) => !emb.has(l.replace(/\r$/, ''))).length;
-    ok(faltam === 0, arq + ': a cópia embutida tem as 380 linhas de 2025 idênticas às do CSV');
-  }
 }
 
 console.log(`\n${'─'.repeat(50)}\ncompeticoes: ${passed} passed, ${failed} failed`);

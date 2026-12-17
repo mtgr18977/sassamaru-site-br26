@@ -36,14 +36,11 @@ const ZH_DOCS = require('../i18n/zh-docs.js');
 const PAGES = [
   'index.html',
   'bench-docs.html',
-  'apps/index.html',
   'apps/bench-selecoes.html',
   'apps/tabela.html',
   'apps/balanco.html',
   'apps/temporada.html',
   'apps/clubes.html',
-  'simulacoes/bench-brasileirao2026.html',
-  'simulacoes/bench-copa2026.html',
 ];
 
 const placeholders = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
@@ -131,8 +128,7 @@ section('Chaves não colidem com nomes de times');
   const iH = head.indexOf('mandante'), iA = head.indexOf('visitante');
   const clubs = new Set();
   for (const l of csv.slice(1)) { const c = l.split(','); if (c[iH]) clubs.add(c[iH].trim()); if (c[iA]) clubs.add(c[iA].trim()); }
-  const display = [...read('apps/index.html').matchAll(/"[a-z ]+":"([^"]+)"/g)].map((m) => m[1]);
-  for (const d of display) clubs.add(d);
+  for (const c of require('../datasets/temporada-2027.js')['serie-b'].clubes) clubs.add(c[0]);
   const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
   const clubNorm = new Set([...clubs].map(norm));
   const clash = [];

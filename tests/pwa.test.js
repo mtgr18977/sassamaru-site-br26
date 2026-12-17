@@ -88,14 +88,11 @@ assert(swContent.includes('clients.claim'), 'SW calls clients.claim');
 // ── 4. All HTML files have PWA meta tags ──────────────────────────────────────
 section('HTML files have PWA meta tags');
 const htmlFiles = [
-  'apps/index.html',
   'apps/bench-selecoes.html',
   'apps/tabela.html',
   'apps/balanco.html',
   'apps/temporada.html',
   'apps/clubes.html',
-  'simulacoes/bench-copa2026.html',
-  'simulacoes/bench-brasileirao2026.html',
 ];
 
 for (const htmlFile of htmlFiles) {
@@ -155,7 +152,7 @@ if (swApi) {
   // código e documentos → network-first
   assert(decide('/modelos/model.js'), 'modelos/model.js usa network-first');
   assert(decide('/modelos/selecoes-model.js'), 'selecoes-model.js usa network-first');
-  assert(decide('/apps/index.html'), 'apps/index.html usa network-first');
+  assert(decide('/apps/temporada.html'), 'apps/temporada.html usa network-first');
   assert(decide('/manifest.json'), 'manifest.json usa network-first');
   assert(decide('/datasets/campeonato-brasileiro-serie-b.csv'), 'CSVs de dados usam network-first (dataset atualizado precisa chegar)');
   assert(decide('/datasets/calendario.js'), 'calendario.js usa network-first');
