@@ -111,5 +111,32 @@ section('Escudos');
 
 }
 
+section('Temporada 2027 (datasets/temporada-2027.js)');
+{
+  const T27 = require('../datasets/temporada-2027.js');
+  const final = (csv) => { const st = M.computeSeasonState(parseCsv(fs.readFileSync(path.join(ROOT, csv), 'utf8'))); const ord = st.teams.slice().sort((a, b) => { const x = st.standings.get(a), y = st.standings.get(b); return y.pts - x.pts || y.w - x.w || y.gd - x.gd || y.gf - x.gf; }); return ord; };
+  const fa = final('datasets/campeonato-brasileiro-limpo.csv'), fb = final('datasets/campeonato-brasileiro-serie-b.csv');
+  const A = T27['serie-a'].clubes.map((c) => M.normalizeTeam(c[0])), B = T27['serie-b'].clubes.map((c) => M.normalizeTeam(c[0]));
+  ok(A.length === 20 && new Set(A).size === 20 && B.length === 20 && new Set(B).size === 20, '20 clubes distintos em cada divisão');
+  ok(fa.slice(0, 16).every((t) => A.includes(t)), 'Série A 2027: os 16 primeiros da A 2026 ficam');
+  ok(fb.slice(0, 4).every((t) => A.includes(t)) && A.filter((t) => !fa.includes(t)).length === 4, 'Série A 2027: sobem os 4 primeiros da B 2026 (Novorizontino, Juventude, Vila Nova, Fortaleza)');
+  ok(fa.slice(16).every((t) => B.includes(t) && !A.includes(t)), 'Série B 2027: os 4 últimos da A 2026 caem para a B');
+  ok(fb.slice(4, 16).every((t) => B.includes(t)), 'Série B 2027: ficam os clubes do 5º ao 16º da B 2026');
+  ok(fb.slice(16).every((t) => !B.includes(t)) && B.filter((t) => !fb.includes(t) && !fa.includes(t)).length === 4, 'Série B 2027: os 4 últimos da B 2026 caem e 4 chegam da Série C');
+  ok(T27['serie-a'].clubes.every((c) => ['fica', 'sobe'].includes(c[1])) && T27['serie-b'].clubes.every((c) => ['fica', 'cai', 'serieC'].includes(c[1])), 'origem de cada clube é válida');
+  // estado inicial: 20 × 19 jogos, todos zerados, e a simulação cobre as 20 posições
+  const comp = C.obter('serie-a'), rows = parseCsv(fs.readFileSync(path.join(ROOT, comp.csv), 'utf8'));
+  const model = M.buildModel(rows, { trainFromSeason: C.indiceTreino(comp) });
+  const est = S.estadoInicial(M, T27['serie-a'].clubes.map((c) => c[0]));
+  ok(est.remaining.length === 380 && est.teams.length === 20, 'estadoInicial: 380 jogos de ida e volta entre 20 clubes');
+  ok(est.remaining.every((p) => p[0] !== p[1]) && new Set(est.remaining.map((p) => p.join('|'))).size === 380, 'nenhum jogo repetido nem clube contra si mesmo');
+  const sim = S.simularTemporada(M, model, est, { n: 1000 });
+  const soma = (de, ate) => est.teams.reduce((x, t) => x + S.probabilidade(sim, t, de, ate), 0);
+  ok(Math.abs(soma(1, 1) - 1) < 1e-9 && Math.abs(soma(1, 4) - 4) < 1e-9 && Math.abs(soma(1, 6) - 6) < 1e-9 && Math.abs(soma(17, 20) - 4) < 1e-9, 'Série A: probabilidades somam 1 campeão, 4 no G4, 6 no G6, 4 no Z4');
+  const pontosTotais = est.teams.reduce((x, t) => x + sim.times[t].pontos, 0);
+  ok(pontosTotais > 380 * 2 && pontosTotais < 380 * 3, 'pontos projetados somam entre 2 e 3 por jogo');
+  ok(S.estadoInicial.length === 2 && (() => { try { S.estadoInicial(M, ['A', 'a']); return false; } catch (e) { return true; } })(), 'estadoInicial recusa clube repetido');
+}
+
 console.log(`\n${'─'.repeat(50)}\nsimulacao: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

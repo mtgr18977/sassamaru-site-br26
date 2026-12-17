@@ -81,6 +81,20 @@
     return { n: N, times: out };
   }
 
+  /**
+   * Temporada ainda não começada: `estado` no formato de computeSeasonState com todos zerados e os jogos
+   * de ida e volta entre todos os clubes (n × (n−1) jogos). `times` são nomes (qualquer grafia): o modelo
+   * os normaliza; clubes sem histórico entram como média da liga (predictMatch avisa).
+   */
+  function estadoInicial(Model, nomes) {
+    var times = nomes.map(Model.normalizeTeam);
+    if (new Set(times).size !== times.length) throw new Error('clube repetido na lista');
+    var standings = new Map(), remaining = [];
+    times.forEach(function (t) { standings.set(t, { pts: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, played: 0 }); });
+    times.forEach(function (h) { times.forEach(function (a) { if (h !== a) remaining.push([h, a]); }); });
+    return { season: null, roundsPlayed: 0, teams: times, standings: standings, remaining: remaining, excluded: [] };
+  }
+
   /** Probabilidade (0–1) de terminar entre as posições de..ate (1-indexado, inclusive). */
   function probabilidade(sim, time, de, ate) {
     var h = sim.times[time].hist, c = 0;
@@ -88,5 +102,5 @@
     return c / sim.n;
   }
 
-  return { rngComSemente: rngComSemente, simularTemporada: simularTemporada, probabilidade: probabilidade };
+  return { rngComSemente: rngComSemente, simularTemporada: simularTemporada, probabilidade: probabilidade, estadoInicial: estadoInicial };
 });

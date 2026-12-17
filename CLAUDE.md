@@ -192,6 +192,10 @@ became a 21st club in the table.
 title/relegation projections at 10 points of the year (seeded Monte Carlo), then `npm run test:balanco` checks the totals and the final table against the CSV. The Série B file also has the promotion picture (direct, playoff) and a table of where each club came from (relegated from A / already in B / other), to see whether the B-only model misjudges clubs that arrive from outside.
 Charts are inline SVG/CSS built from theme tokens (never fixed colours), each with an equivalent table. Next season: generate a new data file and point the page at it.
 
+### Next season (Temporada 2027)
+
+`apps/temporada.html` (sub-tab of both divisions, `?comp=serie-b`) simulates a whole not-yet-started season: `Simulacao.estadoInicial(Model, nomes)` builds a zeroed state with all n×(n−1) home/away games and `simularTemporada` does the rest, seeded. The clubs come from the hand-edited `datasets/temporada-2027.js` (`[nome, origem]`; origem = fica | sobe | cai | serieC), and `tests/simulacao.test.js` checks it against the final 2026 tables in the CSVs. Série A columns: Campeão, G4, G6, Z4; Série B: Campeão, Vice, Playoffs (3º–6º). Clubs with no history in the division's CSV get a "Sem histórico" tag (league-average strength). When the CBF table is out, add `serie-a-2027`/`serie-b-2027` to `datasets/calendario.js` and the new season's data flow takes over; for next year copy the page's approach with a new clubs file.
+
 ### PWA
 
 `service-worker.js` is network-first for same-origin code and data (`.html .js .json .csv` — a CSV served cache-first once left users on a stale Série B dataset), cache-first for icons/images and stale-while-revalidate for CDN resources (fonts, JS libs). `manifest.json` defines two app shortcuts (Brasileirão and Copa 2026).

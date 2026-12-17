@@ -948,6 +948,32 @@
   "Chance média de empate sem e com a correção. O ρ estimado ficou entre {a} e {b} nos {n} reajustes, praticamente zero.": "Average draw chance without and with the correction. The estimated ρ stayed between {a} and {b} across the {n} refits, practically zero.",
   /* ── nomes de seleções (dataset em inglês → zh; chave team:<nome normalizado>) ── */
 
+  /* ── Temporada 2027 (apps/temporada.html) ── */
+  "Temporada 2027@@sub": "2027 season",
+  "Temporada {ano} — {nome}": "{ano} season — {nome}",
+  "Simulação de {n} temporadas completas ({j} jogos cada) com os {c} clubes de {ano}. A tabela da CBF ainda não saiu: não há rodadas nem datas.": "Simulation of {n} complete seasons ({j} matches each) with the {c} clubs of {ano}. The CBF fixture list is not out yet: no rounds or dates.",
+  "{clube}: favorito ao título": "{clube}: title favourite",
+  "{clube}: título": "{clube}: title",
+  "Chances de cada clube em {ano} — {nome}": "Each club's chances in {ano} — {nome}",
+  "Posição projetada": "Projected position",
+  "Pontos projetados": "Projected points",
+  "Chance de terminar em {faixa}": "Chance of finishing {faixa}",
+  "Campeão@@coluna": "Champion",
+  "Vice@@coluna": "Runner-up",
+  "Playoffs@@coluna": "Playoffs",
+  "Z4@@faixa": "Z4",
+  "Acesso da Série B@@origem": "Promoted from Série B",
+  "Acesso da Série C@@origem": "Promoted from Série C",
+  "Rebaixado da Série A@@origem": "Relegated from Série A",
+  "Sem histórico@@origem": "No history",
+  "Calculando a temporada…": "Simulating the season…",
+  "Simulação de Monte Carlo com semente fixa (o número não muda a cada visita): é uma probabilidade, não uma previsão.": "Monte Carlo simulation with a fixed seed (the numbers do not change between visits): a probability, not a forecast.",
+  "A força de cada clube vem do modelo, com os resultados até o fim de 2026. Não entram elenco, técnico nem mercado de transferências.": "Each club's strength comes from the model, using results up to the end of 2026. Squad, coach and transfer market are not included.",
+  "Desempate na posição final: pontos, vitórias, saldo de gols e gols pró.": "Final-position tiebreakers: points, wins, goal difference and goals scored.",
+  "Série B: sobem os 2 primeiros e os 2 vencedores do playoff entre o 3º e o 6º. A coluna Playoffs é a chance de terminar entre o 3º e o 6º, não a de subir.": "Série B: the top 2 and the 2 winners of the playoff between 3rd and 6th go up. The Playoffs column is the chance of finishing 3rd to 6th, not of going up.",
+  "\"Sem histórico\": o clube nunca jogou esta divisão no dataset e entra como o clube médio da liga ({lista}).": "\"No history\": the club has never played this division in the dataset and enters as the league's average club ({lista}).",
+  "Os clubes que subiram são avaliados pelas suas passagens anteriores pela Série A, se houver; a campanha de 2026 na Série B não entra nesta conta.": "Promoted clubs are rated by their earlier spells in Série A, if any; their 2026 Série B campaign is not part of this calculation.",
+  "Clubes de {ano} a partir da classificação final de 2026 (lista atualizada em {data}).": "{ano} clubs taken from the final 2026 table (list updated on {data}).",
   };
   if (g.I18N) g.I18N.register('en', d);
   if (typeof module === 'object' && module.exports) module.exports = d;

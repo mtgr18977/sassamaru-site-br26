@@ -40,6 +40,7 @@ const PAGES = [
   'apps/bench-selecoes.html',
   'apps/tabela.html',
   'apps/balanco.html',
+  'apps/temporada.html',
   'apps/clubes.html',
   'simulacoes/bench-brasileirao2026.html',
   'simulacoes/bench-copa2026.html',
