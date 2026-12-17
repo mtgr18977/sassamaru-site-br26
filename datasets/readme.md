@@ -16,7 +16,7 @@ Dados usados pelos modelos. Nenhum arquivo daqui é gerado em tempo de execuçã
 
 ## Ao acrescentar resultados
 
-`campeonato-brasileiro-limpo.csv` tem de ficar **idêntico** aos blocos `window.__EMBEDDED_CSV__` de `apps/index.html` e de `simulacoes/bench-brasileirao2026.html`. O passo a passo completo (calendário, testes, cache) está na seção *Atualização de dados* do [README](../README.md).
+`campeonato-brasileiro-limpo.csv` é lido por `fetch` pelas páginas e pelo backtest (não há mais cópias embutidas nas páginas). O passo a passo completo (calendário, testes, cache) está na seção *Atualização de dados* do [README](../README.md).
 
 ## Armadilhas conhecidas
 

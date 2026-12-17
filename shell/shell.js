@@ -7,32 +7,26 @@
   var root = me ? me.src.replace(/shell\/shell\.js(\?.*)?$/, '') : './';
 
   // Chaves de tradução com contexto "@@aba": nomes curtos que não podem colidir com texto solto do DOM.
-  // `on(página, parâmetros)` decide se a aba está ativa; as duas divisões usam a mesma página (apps/index.html) com ?comp=
-  var SERIE_A = function (p, q) { return ((p === 'apps/index.html' || p === 'apps/tabela.html') && q.comp !== 'serie-b') || p === 'simulacoes/bench-brasileirao2026.html' || (p === 'apps/balanco.html' && q.comp !== 'serie-b'); };
-  var SERIE_B = function (p, q) { return (p === 'apps/index.html' || p === 'apps/tabela.html' || p === 'apps/balanco.html') && q.comp === 'serie-b'; };
+  // `on(página, parâmetros)` decide se a aba está ativa; as duas divisões usam as mesmas páginas, com ?comp=
+  var SERIE_A = function (p, q) { return (p === 'apps/tabela.html' || p === 'apps/balanco.html' || p === 'apps/temporada.html') && q.comp !== 'serie-b'; };
+  var SERIE_B = function (p, q) { return (p === 'apps/tabela.html' || p === 'apps/balanco.html' || p === 'apps/temporada.html') && q.comp === 'serie-b'; };
   var TABS = [
     { href: 'index.html',                           key: 'Início@@aba',    ico: '🏠', on: function (p) { return p === 'index.html' || p === ''; } },
-    { href: 'apps/index.html?comp=serie-a',         key: 'Série A@@aba',   ico: '🏆', on: SERIE_A },
-    { href: 'apps/index.html?comp=serie-b',         key: 'Série B@@aba',   ico: '🥈', on: SERIE_B },
+    { href: 'apps/temporada.html?comp=serie-a',     key: 'Série A@@aba',   ico: '🏆', on: SERIE_A },
+    { href: 'apps/temporada.html?comp=serie-b',     key: 'Série B@@aba',   ico: '🥈', on: SERIE_B },
     { href: 'apps/clubes.html',                    key: 'Clubes@@aba',    ico: '🛡️', on: function (p) { return p === 'apps/clubes.html'; } },
     { href: 'apps/bench-selecoes.html',             key: 'Seleções@@aba',  ico: '🌍', on: function (p) { return p === 'apps/bench-selecoes.html'; } },
-    { href: 'simulacoes/bench-copa2026.html',       key: 'Copa 2026@@aba', ico: '🌐', on: function (p) { return p === 'simulacoes/bench-copa2026.html'; } },
     { href: 'bench-docs.html',                      key: 'Docs@@aba',      ico: '📄', on: function (p) { return p === 'bench-docs.html'; } },
   ];
-  // segunda linha, só dentro de uma divisão: previsão da rodada × simulação da temporada
-  var SUBTABS = {
-    a: [
-      { href: 'apps/index.html?comp=serie-a',          key: 'Previsão da rodada@@sub',     on: function (p) { return p === 'apps/index.html'; } },
-      { href: 'apps/tabela.html?comp=serie-a',         key: 'Classificação@@sub',          on: function (p) { return p === 'apps/tabela.html'; } },
-      { href: 'simulacoes/bench-brasileirao2026.html', key: 'Simulação da temporada@@sub', on: function (p) { return p === 'simulacoes/bench-brasileirao2026.html'; } },
-      { href: 'apps/balanco.html',                     key: 'Balanço da temporada@@sub',   on: function (p) { return p === 'apps/balanco.html'; } },
-    ],
-    b: [
-      { href: 'apps/index.html?comp=serie-b',          key: 'Previsão da rodada@@sub',     on: function (p) { return p === 'apps/index.html'; } },
-      { href: 'apps/tabela.html?comp=serie-b',         key: 'Classificação@@sub',          on: function (p) { return p === 'apps/tabela.html'; } },
-      { href: 'apps/balanco.html?comp=serie-b',        key: 'Balanço da temporada@@sub',   on: function (p) { return p === 'apps/balanco.html'; } },
-    ],
+  // segunda linha, só dentro de uma divisão: a temporada que vem (principal) e o registro de 2026
+  var sub = function (c) {
+    return [
+      { href: 'apps/temporada.html?comp=' + c, key: 'Temporada 2027@@sub',        on: function (p) { return p === 'apps/temporada.html'; } },
+      { href: 'apps/tabela.html?comp=' + c,    key: 'Classificação 2026@@sub',    on: function (p) { return p === 'apps/tabela.html'; } },
+      { href: 'apps/balanco.html?comp=' + c,   key: 'Balanço 2026@@sub',          on: function (p) { return p === 'apps/balanco.html'; } },
+    ];
   };
+  var SUBTABS = { a: sub('serie-a'), b: sub('serie-b') };
   // ── tema claro/escuro ── aplicado já no <head>, antes da primeira pintura (sem "flash" branco)
   var THEME_KEY = 'br26-theme', html = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches: false };

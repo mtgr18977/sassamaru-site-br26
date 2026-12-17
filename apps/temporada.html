@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="description" content="Temporada 2027 do Brasileirão Série A e B: chances de título, G4, G6 e Z4 na A; campeão, vice e playoff de acesso na B." />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Temporada 2027 — Sassamaru 2026</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#1A4731" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sassamaru" />
+  <link rel="apple-touch-icon" href="../icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="../i18n/i18n.js"></script>
+  <link rel="stylesheet" href="../shell/shell.css"/>
+  <script src="../shell/shell.js"></script>
+  <script src="../modelos/model.js"></script>
+  <script src="../modelos/competicoes.js"></script>
+  <script src="../modelos/simulacao.js"></script>
+  <script src="../modelos/clubes.js"></script>
+  <script src="../datasets/temporada-2027.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#F7F6F2; --surface:#FFFFFF; --border:#E2E0D9; --text:#141412; --muted:#7A786F;
+      --accent:#1A4731; --accent-lt:#EBF3EE;
+      --lib:#1A4731; --sul:#1E40AF; --rel:#991B1B; --ouro:#8A5A00;
+      --bad:#991B1B; --bad-lt:#FEE2E2;
+      --shadow:0 1px 3px rgba(0,0,0,.08); --radius:6px;
+      --mono:'IBM Plex Mono', ui-monospace, monospace; --sans:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    }
+    html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 64px; }
+    main:focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    header { padding: 26px 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 22px; font-weight: 600; letter-spacing: -.5px; }
+    header p { font: 400 13px/1.5 var(--mono); color: var(--muted); margin-top: 3px; max-width: 760px; }
+    .fav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; list-style: none; }
+    .fav li { flex: 1 1 200px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; }
+    .fav b { display: block; font: 600 20px var(--mono); font-variant-numeric: tabular-nums; }
+    .fav span { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 10px; text-align: right; white-space: nowrap; }
+    th { font: 500 12px var(--mono); color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .04em; background: var(--surface); }
+    td, th[scope="row"] { border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    th.l, td.l { text-align: left; }
+    abbr[title] { text-decoration: none; cursor: help; }
+    td.pos, th.pos { width: 44px; min-width: 44px; font: 500 13px var(--mono); }
+    th[scope="row"].club { font: 500 14px var(--sans); text-transform: none; letter-spacing: 0; color: var(--text); width: 100%; }
+    .clube { display: inline-flex; align-items: center; gap: 9px; }
+    .ebox { display: inline-flex; flex: none; width: 20px; height: 24px; }
+    .ebox .escudo, .ebox .escudo-img { width: 20px; height: 24px; object-fit: contain; }
+    .orig { display: inline-block; margin-left: 4px; padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; font: 400 11px/1.6 var(--mono); color: var(--muted); white-space: nowrap; }
+    td.pts { font-weight: 600; }
+    td.pr { min-width: 112px; }
+    td.pr .v { display: inline-block; min-width: 52px; font: 500 13px var(--mono); }
+    td.pr .v.zero { color: var(--muted); }
+    .bar { display: inline-block; width: 54px; height: 6px; background: var(--border); border-radius: 3px; margin-left: 6px; vertical-align: middle; overflow: hidden; }
+    .bar b { display: block; height: 100%; }
+    .c-ouro { background: var(--ouro); } .c-lib { background: var(--lib); } .c-sul { background: var(--sul); } .c-rel { background: var(--rel); }
+    .notes { margin-top: 16px; font: 400 13px/1.6 var(--mono); color: var(--muted); }
+    .notes p + p { margin-top: 4px; }
+    .estado { padding: 28px 16px; text-align: center; font: 400 13px var(--mono); color: var(--muted); }
+    .err { background: var(--bad-lt); color: var(--bad); border-radius: var(--radius); padding: 14px 16px; font: 400 13px var(--mono); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+    .btn { font: 500 13px var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; min-height: 44px; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); }
+    @media (max-width: 640px) {
+      .wrap { padding-left: 14px; padding-right: 14px; }
+      header { padding: 20px 0 16px; }
+      th, td { padding: 9px 6px; }
+      th[scope="row"].club { white-space: normal; min-width: 0; line-height: 1.25; }
+      td.pos, th.pos { width: 30px; min-width: 30px; }
+      .clube { gap: 6px; }
+      th, td { padding-left: 4px; padding-right: 4px; }
+      .ebox { display: none; }
+      th { letter-spacing: 0; font-size: 11px; }
+      td.pr .v { font-size: 12px; }
+      .orig { white-space: normal; max-width: 100px; }
+      .opt, .bar { display: none; }
+      td.pr { min-width: 0; }
+      td.pr .v { min-width: 0; }
+      .orig { display: block; margin: 2px 0 0; width: max-content; }
+    }
+  </style>
+</head>
+<body>
+<main id="conteudo" class="wrap" tabindex="-1">
+  <header>
+    <h1 id="titulo">Temporada 2027</h1>
+    <p id="sub"></p>
+  </header>
+  <ul id="fav" class="fav" aria-label="Favoritos ao título" hidden></ul>
+  <div class="card"><div id="tabela" aria-live="polite"><p class="estado" role="status">Calculando a temporada…</p></div></div>
+  <div id="notas" class="notes"></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var Model = window.BenchModel, Comp = window.Competicoes, Sim = window.Simulacao, Clubes = window.Clubes, D = window.TEMPORADA_2027;
+  var q = new URLSearchParams(location.search);
+  var COMP = Comp.obter(q.get('comp') === 'serie-b' ? 'serie-b' : 'serie-a');
+  var ANO = D.temporada, SIMULACOES = 10000;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // colunas de probabilidade (posição final de..ate, 1-indexado), na ordem pedida para cada divisão
+  var COLUNAS = COMP.id === 'serie-b'
+    ? [{ rot: 'Campeão@@coluna', de: 1, ate: 1, cls: 'c-ouro' }, { rot: 'Vice@@coluna', de: 2, ate: 2, cls: 'c-lib' }, { rot: 'Playoffs@@coluna', de: 3, ate: 6, cls: 'c-sul' }]
+    : [{ rot: 'Campeão@@coluna', de: 1, ate: 1, cls: 'c-ouro' }, { rot: 'G4@@faixa', de: 1, ate: 4, cls: 'c-lib' }, { rot: 'G6@@faixa', de: 1, ate: 6, cls: 'c-sul' }, { rot: 'Z4@@faixa', de: 17, ate: 20, cls: 'c-rel' }];
+  var ORIGEM = { sobe: COMP.id === 'serie-a' ? 'Acesso da Série B@@origem' : null, cai: 'Rebaixado da Série A@@origem', serieC: 'Acesso da Série C@@origem' };
+
+  // 0,0% e 100% só quando for exato; o resto nunca arredonda para um extremo que não aconteceu
+  function pct(p) {
+    var um = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+    if (p <= 0) return _n(0) + '%';
+    if (p >= 1) return _n(100) + '%';
+    if (p < 0.001) return '<' + _n(0.1, um) + '%';
+    if (p > 0.999) return '>' + _n(99.9, um) + '%';
+    return _n(p * 100, um) + '%';
+  }
+  function faixaPos(c) { return c.de === c.ate ? _o(c.de) : _o(c.de) + '–' + _o(c.ate); }
+  function escudo(chave, nome) { return Clubes ? '<span class="ebox">' + Clubes.escudoImg(chave, nome, '../') + '</span>' : ''; }
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!Clubes || !img || img.tagName !== 'IMG' || img.className !== 'escudo-img') return;
+    img.parentNode.innerHTML = Clubes.escudoSvg(img.getAttribute('data-chave'), img.getAttribute('data-nome'));
+  }, true);
+
+  function parseCsv(texto) {
+    var linhas = texto.trim().split(/\r?\n/), cab = linhas[0].split(',');
+    return linhas.slice(1).filter(Boolean).map(function (l) {
+      var v = l.split(','), o = {};
+      cab.forEach(function (c, i) { o[c] = v[i]; });
+      return o;
+    });
+  }
+
+  function erro(e) {
+    var off = navigator.onLine === false;
+    $('tabela').innerHTML = '<div class="err" role="alert"><span>' + esc(off ? _t('Sem conexão e sem dados salvos neste aparelho.') : _t('Não foi possível carregar os dados.')) + ' (' + esc(e.message) + ')</span>' +
+      '<button type="button" class="btn" id="tentar">' + esc(_t('Tentar de novo')) + '</button></div>';
+    $('tentar').onclick = carregar;
+  }
+
+  function render(rows) {
+    var cfg = D[COMP.id], lista = cfg.clubes, nomes = {}, origem = {};
+    lista.forEach(function (c) { var k = Model.normalizeTeam(c[0]); nomes[k] = c[0]; origem[k] = c[1]; });
+    var model = Model.buildModel(rows, { trainFromSeason: Comp.indiceTreino(COMP) });
+    var estado = Sim.estadoInicial(Model, lista.map(function (c) { return c[0]; }));
+    var sim = Sim.simularTemporada(Model, model, estado, { n: SIMULACOES });
+    var semHist = estado.teams.filter(function (t) { return !model.teamNames.has(t); });
+    var linhas = estado.teams.map(function (t) {
+      return { t: t, pts: sim.times[t].pontos, p: COLUNAS.map(function (c) { return Sim.probabilidade(sim, t, c.de, c.ate); }) };
+    }).sort(function (a, b) { return b.pts - a.pts || b.p[0] - a.p[0]; });
+    var jogos = estado.remaining.length, um = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+
+    $('titulo').textContent = _t('Temporada {ano} — {nome}', { ano: ANO, nome: COMP.nome });
+    document.title = _t('Temporada {ano} — {nome}', { ano: ANO, nome: COMP.nome }) + ' · Sassamaru 2026';
+    $('sub').textContent = _t('Simulação de {n} temporadas completas ({j} jogos cada) com os {c} clubes de {ano}. A tabela da CBF ainda não saiu: não há rodadas nem datas.', { n: _n(SIMULACOES), j: _n(jogos), c: _n(lista.length), ano: ANO });
+
+    // os três maiores favoritos ao título
+    var fav = linhas.slice().sort(function (a, b) { return b.p[0] - a.p[0]; }).slice(0, 3);
+    $('fav').innerHTML = fav.map(function (x, i) {
+      return '<li><b>' + esc(pct(x.p[0])) + '</b><span>' + esc(i === 0 ? _t('{clube}: favorito ao título', { clube: nomes[x.t] }) : _t('{clube}: título', { clube: nomes[x.t] })) + '</span></li>';
+    }).join('');
+    $('fav').hidden = false;
+
+    var ab = function (sigla, completo) { return '<abbr title="' + esc(completo) + '">' + esc(sigla) + '</abbr>'; };
+    var th = function (inner, cls) { return '<th scope="col"' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</th>'; };
+    var html = '<table><caption class="sr-only">' + esc(_t('Chances de cada clube em {ano} — {nome}', { ano: ANO, nome: COMP.nome })) + '</caption><thead><tr>' +
+      th('<span aria-hidden="true">#</span><span class="sr-only">' + esc(_t('Posição projetada')) + '</span>', 'pos l') + th(esc(_t('Clube@@coluna')), 'l') +
+      th(ab(_t('Pts@@pontos'), _t('Pontos projetados')), 'opt') +
+      COLUNAS.map(function (c) { return th(ab(_t(c.rot), _t('Chance de terminar em {faixa}', { faixa: faixaPos(c) }))); }).join('') + '</tr></thead><tbody>';
+    linhas.forEach(function (x, i) {
+      var o = origem[x.t], rotO = o && ORIGEM[o] ? _t(ORIGEM[o]) : '', sh = semHist.indexOf(x.t) >= 0;
+      html += '<tr><td class="pos l">' + (i + 1) + '</td><th scope="row" class="club l"><span class="clube">' + escudo(x.t, nomes[x.t]) + '<span>' + esc(nomes[x.t]) + '</span></span>' +
+        (rotO ? '<span class="orig">' + esc(rotO) + '</span>' : '') + (sh ? '<span class="orig">' + esc(_t('Sem histórico@@origem')) + '</span>' : '') + '</th>' +
+        '<td class="pts opt">' + esc(_n(x.pts, um)) + '</td>' +
+        COLUNAS.map(function (c, k) {
+          var p = x.p[k];
+          return '<td class="pr"><span class="v' + (p <= 0 ? ' zero' : '') + '">' + esc(pct(p)) + '</span><span class="bar" aria-hidden="true"><b class="' + c.cls + '" style="width:' + (p * 100).toFixed(1) + '%"></b></span></td>';
+        }).join('') + '</tr>';
+    });
+    $('tabela').innerHTML = html + '</tbody></table>';
+
+    var notas = [
+      _t('Simulação de Monte Carlo com semente fixa (o número não muda a cada visita): é uma probabilidade, não uma previsão.'),
+      _t('A força de cada clube vem do modelo, com os resultados até o fim de 2026. Não entram elenco, técnico nem mercado de transferências.'),
+      _t('Desempate na posição final: pontos, vitórias, saldo de gols e gols pró.'),
+    ];
+    if (COMP.id === 'serie-b') notas.push(_t('Série B: sobem os 2 primeiros e os 2 vencedores do playoff entre o 3º e o 6º. A coluna Playoffs é a chance de terminar entre o 3º e o 6º, não a de subir.'));
+    if (semHist.length) notas.push(_t('"Sem histórico": o clube nunca jogou esta divisão no dataset e entra como o clube médio da liga ({lista}).', { lista: semHist.map(function (t) { return nomes[t]; }).join(', ') }));
+    if (COMP.id === 'serie-a') notas.push(_t('Os clubes que subiram são avaliados pelas suas passagens anteriores pela Série A, se houver; a campanha de 2026 na Série B não entra nesta conta.'));
+    notas.push(_t('Clubes de {ano} a partir da classificação final de 2026 (lista atualizada em {data}).', { ano: ANO, data: D.atualizadoEm.split('-').reverse().join('/') }));
+    $('notas').innerHTML = notas.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
+  }
+
+  function carregar() {
+    $('tabela').innerHTML = '<p class="estado" role="status">' + esc(_t('Calculando a temporada…')) + '</p>';
+    fetch('../' + COMP.csv, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) { setTimeout(function () { try { render(parseCsv(t)); } catch (e) { erro(e); } }, 30); }).catch(erro);
+  }
+  carregar();
+  window.addEventListener('online', carregar);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../service-worker.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

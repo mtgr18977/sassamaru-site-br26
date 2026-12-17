@@ -1,19 +1,17 @@
 /* eslint-disable no-restricted-globals */
 'use strict';
 
-const CACHE_VERSION = 'v31';
+const CACHE_VERSION = 'v33';
 const CACHE_NAME = `br26-${CACHE_VERSION}`;
 
 // Assets to pre-cache on install
 const PRECACHE_ASSETS = [
   './index.html',
-  './apps/index.html',
   './apps/bench-selecoes.html',
   './apps/tabela.html',
   './apps/balanco.html',
+  './apps/temporada.html',
   './apps/clubes.html',
-  './simulacoes/bench-copa2026.html',
-  './simulacoes/bench-brasileirao2026.html',
   './bench-docs.html',
   './shell/shell.js',
   './shell/shell.css',
@@ -22,6 +20,7 @@ const PRECACHE_ASSETS = [
   './modelos/simulacao.js',
   './modelos/clubes.js',
   './datasets/calendario.js',
+  './datasets/temporada-2027.js',
   './datasets/balanco-2026.js',
   './datasets/balanco-serie-b-2026.js',
   './datasets/campeonato-brasileiro-serie-b.csv',

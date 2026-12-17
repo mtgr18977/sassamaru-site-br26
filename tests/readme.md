@@ -7,7 +7,6 @@ Rodam em Node, sem framework: `npm test` (sete suítes) e `npm run test:backtest
 | `model.test.js` | `test:model` | 52 | Matemática de `modelos/model.js` com dados sintéticos; garante que forma e descanso não voltem |
 | `selecoes-model.test.js` | `test:selecoes` | 111 | `modelos/selecoes-model.js` |
 | `pwa.test.js` | `test:pwa` | 100 | Manifest, service worker, ícones e `<head>` de cada página |
-| `copa2026-bracket.test.js` | `test:copa` | 8 | Chaveamento da Copa (lógica copiada de `bench-copa2026.html`) |
 | `i18n.test.js` | `test:i18n` | 63 | Dicionários en/zh, placeholders, chaves `_t()`, blocos de docs, choque com nomes de clubes |
 | `competicoes.test.js` | `test:competicoes` | 87 | Calendário, rodada de hoje, integridade com o CSV, Série B, `scripts/dados_serie.py` |
 | `simulacao.test.js` | `test:simulacao` | 32 | Simulador de temporada (`modelos/simulacao.js`), faixas do modal de clube × zonas do registro, cores/escudos de todos os clubes (`modelos/clubes.js`) |

@@ -1,6 +1,6 @@
 # Sassamaru 2026
 
-**Sassamaru 2026** é um aplicativo web (PWA instalável) de previsões e simulações de futebol: **clubes (Campeonato Brasileiro)** e **seleções (Copa do Mundo)**. É HTML estático + JavaScript puro, sem servidor e sem build — funciona offline depois da primeira visita.
+**Sassamaru 2026** é um aplicativo web (PWA instalável) de previsões e simulações de futebol: **clubes (Campeonato Brasileiro)** e **seleções**. É HTML estático + JavaScript puro, sem servidor e sem build — funciona offline depois da primeira visita.
 
 ## Navegação
 
@@ -9,11 +9,10 @@ A barra de abas no topo (`shell/shell.js` + `shell/shell.css`, injetada em todas
 | Aba | Página | O que faz |
 |-----|--------|-----------|
 | Início | `index.html` | Apresenta o app, estado dos dados e precisão do modelo |
-| Série A | `apps/index.html?comp=serie-a` | Rodada de hoje e contagem regressiva; previsão 1X2, odds e placares. Sub-aba **Simulação da temporada** (`simulacoes/bench-brasileirao2026.html`): Monte Carlo do resto de 2026 (com a temporada encerrada, mostra só a classificação final). Sub-aba **Balanço da temporada** (`apps/balanco.html`): quanto o modelo acertou e errou em 2026, jogo a jogo, por clube e nas projeções de título e rebaixamento |
-| Série B | `apps/index.html?comp=serie-b` | Mesma previsão de rodada para a Série B (2007–2026). Sub-aba **Balanço da temporada** (`apps/balanco.html?comp=serie-b`): acertos e erros do modelo em 2026, com acesso, playoff e a origem dos clubes |
+| Série A | `apps/temporada.html?comp=serie-a` | **Principal: Temporada 2027** (campeão, G4, G6, Z4, simulando os 380 jogos). Sub-abas **Classificação 2026** (`apps/tabela.html`) e **Balanço 2026** (`apps/balanco.html`), o registro da temporada que acabou |
+| Série B | `apps/temporada.html?comp=serie-b` | **Principal: Temporada 2027** (campeão, vice, playoffs). Sub-abas **Classificação 2026** (com o playoff de acesso) e **Balanço 2026** (`?comp=serie-b`) |
 | Clubes | `apps/clubes.html` | Escudo de cada clube da Série A e da Série B; o modal mostra as chances na temporada (título, G4, G8, Sul-Americana e cair na A; G2, G6 e cair na B) |
 | Seleções | `apps/bench-selecoes.html` | Previsão de partidas entre seleções |
-| Copa 2026 | `simulacoes/bench-copa2026.html` | Simulação do torneio completo |
 | Docs | `bench-docs.html` | Documentação técnica do modelo |
 
 ## Calendário e rodada atual
@@ -67,10 +66,9 @@ Precisão do modelo de clubes (backtest walk-forward; Série A n = 1 140, Série
 | `shell/` | Casca do app: barra de abas, tema claro/escuro e botão de instalação |
 | `modelos/` | **Fonte única** dos modelos (JS puro, usado pelo navegador e pelo Node) — [detalhes](modelos/readme.md) |
 | `apps/` | Webapps de previsão: Série A/B (`index.html`), Clubes (`clubes.html`) e Seleções (`bench-selecoes.html`) — [detalhes](apps/readme.md) |
-| `simulacoes/` | Simulação da temporada (Brasileirão) e da Copa 2026, com dados embutidos — [detalhes](simulacoes/readme.md) |
 | `datasets/` | CSVs, calendário e `.zip` com as fontes originais (fev 2026) — [detalhes](datasets/readme.md) |
 | `scripts/` | Python: importador da Série B e validador de CSVs — [detalhes](scripts/readme.md) |
-| `tests/` | Testes em Node (modelo, backtest, PWA, i18n, calendário, Copa) — [detalhes](tests/readme.md) |
+| `tests/` | Testes em Node (modelo, backtest, PWA, i18n, calendário) — [detalhes](tests/readme.md) |
 | `i18n/` | Dicionários en / zh-CN |
 | `service-worker.js`, `manifest.json`, `_headers`, `icons/` | PWA (offline, instalação, cabeçalhos HTTP) |
 
@@ -95,7 +93,6 @@ python -m http.server 8000
 | `npm run test:model` | Matemática do modelo de clubes (Poisson, τ de Dixon-Coles, pesos, MLE) | 51 |
 | `npm run test:selecoes` | Modelo de seleções | 111 |
 | `npm run test:pwa` | Manifest, service worker, ícones, `<head>` das páginas | 73 |
-| `npm run test:copa` | Chaveamento da Copa 2026 | 8 |
 | `npm run test:i18n` | Cobertura en/zh, `{placeholders}`, chaves `_t()`, blocos de docs | 57 |
 | `npm run test:competicoes` | Calendário, rodada de hoje, Série B e `scripts/dados_serie.py` | 55 |
 | `npm run test:backtest` | **Trava de acurácia** (Série A): walk-forward, falha se perder para a taxa-base | — |
@@ -125,7 +122,7 @@ Comum aos dois: ataque/defesa por equipe e vantagem de casa (γ) por MLE (Adam, 
 
 Depois de cada rodada do Brasileirão:
 
-1. **Resultados** — acrescente-os em **três lugares, sempre iguais**: `datasets/campeonato-brasileiro-limpo.csv` (lido pelo backtest) e o bloco `window.__EMBEDDED_CSV__` de `apps/index.html` e de `simulacoes/bench-brasileirao2026.html`.
+1. **Resultados** — acrescente-os em `datasets/campeonato-brasileiro-limpo.csv` (lido pelo backtest e pelas páginas).
 2. **Calendário** — em `datasets/calendario.js`: mova a rodada para `concluida`, inclua datas e jogos das próximas, atualize `atualizadoEm` e remova de `pendentes` os jogos já disputados.
 3. **Verificação** — `npm test` e `npm run test:backtest`.
 4. **Números escritos à mão** — `index.html`, `README.md` (tabelas acima), `CLAUDE.md` e `datasets/readme.md`.
